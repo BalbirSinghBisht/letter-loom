@@ -1,0 +1,9 @@
+<!doctype html>
+<html><meta charset="utf-8"><style>html,body,video{width:100%;height:100%;margin:0;background:#07091a;object-fit:fill}</style>
+<video id="preview" muted></video>
+<script>
+const video = document.querySelector("#preview");
+video.src = new URLSearchParams(location.search).get("src");
+video.addEventListener("loadedmetadata", () => { video.currentTime = 8; });
+video.addEventListener("seeked", () => video.pause());
+</script></html>

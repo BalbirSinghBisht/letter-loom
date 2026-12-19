@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calculatePoints, formatHint, isMeaningfulWord, normalizeSavedRound, parseWordResults, reachedCelebrationMilestone, scoreGuess } from "./game.js";
+
+test("scores exact, present, and absent letters", () => {
+  assert.deepEqual(scoreGuess("crane", "candy"), ["exact", "absent", "present", "present", "absent"]);
+  assert.deepEqual(scoreGuess("cat", "car"), ["exact", "exact", "absent"]);
+});
+
+test("does not over-credit repeated letters", () => {
+  assert.deepEqual(scoreGuess("eerie", "serve"), ["absent", "exact", "exact", "absent", "exact"]);
+  assert.deepEqual(scoreGuess("bloom", "cabin"), ["present", "absent", "absent", "absent", "absent"]);
+});
+
+test("points reward fewer guesses and faster solves", () => {
+  assert.ok(calculatePoints(2, 20, 0) > calculatePoints(5, 20, 0));
+  assert.ok(calculatePoints(2, 20, 0) > calculatePoints(2, 120, 0));
+  assert.ok(calculatePoints(2, 20, 3) > calculatePoints(2, 20, 0));
+});
+
+test("only a meaningful streak triggers the platform celebration", () => {
+  assert.equal(reachedCelebrationMilestone(1), false);
+  assert.equal(reachedCelebrationMilestone(5), true);
+  assert.equal(reachedCelebrationMilestone(6), false);
+});
+
+test("dictionary results keep safe five-letter words with useful hints", () => {
+  const words = parseWordResults([
+    { word: "crane", defs: ["n\tA crane is a lifting machine"], tags: ["f:8.2"] },
+    { word: "New York", defs: ["n\tA place"], tags: ["f:8"] },
+    { word: "smith", defs: ["n\tA surname"], tags: ["f:7"] },
+    { word: "chuff", defs: ["n\tA vulgar term"], tags: ["f:1"] }
+  ]);
+  assert.deepEqual(words, [{ word: "crane", hint: "Noun: A the answer is a lifting machine", frequency: 8.2 }]);
+  assert.equal(formatHint("v\tTo shine with a bright light", "shine"), "Verb: To the answer with a bright light");
+});
+
+test("hints preserve the complete dictionary definition", () => {
+  const definition = "A complete definition that is deliberately longer than one hundred and twelve characters so every useful clue remains visible to the player on every platform.";
+  assert.equal(formatHint(`n\t${definition}`, "ocean"), `Noun: ${definition}`);
+});
+
+test("dictionary results honor the selected word length", () => {
+  const response = [{ word: "sun", defs: ["n\tThe star seen in daytime"], tags: ["f:95"] }];
+  assert.deepEqual(parseWordResults(response, 3), [{ word: "sun", hint: "Noun: The star seen in daytime", frequency: 95 }]);
+  assert.deepEqual(parseWordResults(response, 5), []);
+});
+
+test("guess validation accepts meaningful words and rejects random letters", () => {
+  const response = [{ word: "taste", defs: ["n\tThe sensation of flavor"], tags: ["f:18.4"] }];
+  assert.equal(isMeaningfulWord(response, "taste"), true);
+  assert.equal(isMeaningfulWord([{ word: "top", defs: ["n\tThe highest point", "n\tA vulgar secondary sense"], tags: ["f:250"] }], "top"), true);
+  assert.equal(isMeaningfulWord(response, "vgfdg"), false);
+  assert.equal(isMeaningfulWord([], "abcde"), false);
+});
+
+test("saved active rounds are validated before restoration", () => {
+  const saved = { wordLength: 3, answer: "sun", guesses: ["cat"], current: "to", round: 4, score: 900, streak: 2, seconds: 37, hint: "Noun: A star.", hintUsed: true };
+  assert.deepEqual(normalizeSavedRound(saved), saved);
+  assert.equal(normalizeSavedRound({ ...saved, current: "toolong" }), null);
+  assert.equal(normalizeSavedRound({ ...saved, guesses: ["sun"] }), null);
+});

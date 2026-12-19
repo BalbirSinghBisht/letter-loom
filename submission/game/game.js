@@ -1,0 +1,662 @@
+export const scoreGuess = (guess, answer) => {
+  const result = Array(answer.length).fill("absent");
+  const remaining = {};
+
+  for (let index = 0; index < answer.length; index += 1) {
+    if (guess[index] === answer[index]) result[index] = "exact";
+    else remaining[answer[index]] = (remaining[answer[index]] || 0) + 1;
+  }
+
+  for (let index = 0; index < answer.length; index += 1) {
+    const letter = guess[index];
+    if (result[index] !== "exact" && remaining[letter] > 0) {
+      result[index] = "present";
+      remaining[letter] -= 1;
+    }
+  }
+
+  return result;
+};
+
+export const calculatePoints = (guessCount, elapsedSeconds, streak) =>
+  Math.max(100, 700 - (guessCount - 1) * 90 - Math.min(elapsedSeconds, 180)) + Math.min(streak, 10) * 25;
+
+export const reachedCelebrationMilestone = (streak) => streak === 5;
+
+const partNames = { n: "Noun", v: "Verb", adj: "Adjective", adv: "Adverb", u: "Clue" };
+
+export function formatHint(definition, answer) {
+  const [part, rawText = part] = definition.split("\t");
+  const redacted = rawText.replace(new RegExp(`\\b${answer}\\b`, "gi"), "the answer").replace(/\s+/g, " ").trim();
+  return `${partNames[part] || "Clue"}: ${redacted}`;
+}
+
+const blockedWords = new Set(["bitch", "boobs", "dicks", "penis", "pussy", "sluts", "whore"]);
+const unsafeDefinition = /\b(surname|given name|proper noun|vulgar|racial slur|vagina|penis|anus|fuck)\b/i;
+
+export function isMeaningfulWord(results, guess) {
+  if (!Array.isArray(results)) return false;
+  return results.some((entry) => {
+    const frequency = Number(entry?.tags?.find((tag) => tag.startsWith("f:"))?.slice(2));
+    return String(entry?.word || "").toLowerCase() === guess
+      && entry?.defs?.length
+      && Number.isFinite(frequency)
+      && frequency >= .05
+      && !blockedWords.has(guess)
+      && !unsafeDefinition.test(entry.defs[0]);
+  });
+}
+
+export function parseWordResults(results, wordLength = 5) {
+  if (!Array.isArray(results)) return [];
+  return results.flatMap((entry) => {
+    const word = String(entry?.word || "").toLowerCase();
+    const definition = entry?.defs?.[0];
+    const frequency = Number(entry?.tags?.find((tag) => tag.startsWith("f:"))?.slice(2));
+    if (!/^[a-z]+$/.test(word) || word.length !== wordLength || !definition || entry.defHeadword || blockedWords.has(word) || !Number.isFinite(frequency) || frequency < 5) return [];
+    if (unsafeDefinition.test(definition) || /\b(obsolete|archaic|dialect)\b/i.test(definition)) return [];
+    return [{ word, hint: formatHint(definition, word), frequency }];
+  });
+}
+
+export function normalizeSavedRound(saved) {
+  const wordLength = Number(saved?.wordLength);
+  const answer = String(saved?.answer || "").toLowerCase();
+  const guesses = saved?.guesses;
+  const current = String(saved?.current || "").toLowerCase();
+  const validWord = (word) => /^[a-z]+$/.test(word) && word.length === wordLength;
+  if (!Number.isInteger(wordLength) || wordLength < 3 || wordLength > 7 || !validWord(answer)) return null;
+  if (!Array.isArray(guesses) || guesses.length >= wordLength || !guesses.every(validWord) || guesses.includes(answer)) return null;
+  if (!/^[a-z]*$/.test(current) || current.length > wordLength || typeof saved.hint !== "string" || !saved.hint) return null;
+  const numbers = [saved.round, saved.score, saved.streak, saved.seconds];
+  if (!numbers.every((value) => Number.isInteger(value) && value >= 0) || saved.round < 1) return null;
+  return {
+    wordLength, answer, guesses: [...guesses], current,
+    round: saved.round, score: saved.score, streak: saved.streak, seconds: saved.seconds,
+    hint: saved.hint, hintUsed: Boolean(saved.hintUsed)
+  };
+}
+
+const STORAGE_KEY = "letterLoom.stats.v1";
+const THEME_KEY = "letterLoom.theme.v1";
+const ROUND_KEY = "letterLoom.round.v1";
+const WORD_API = "https://api.datamuse.com/words";
+const WORD_STARTS = "aaaabbbbccccddddeeeeffffgggghhhhiiiillllmmmmnnnnoooopppprrrrssssttttuuuuvvvvwwww";
+const fallbackWords = {
+  3: [
+    { word: "cat", hint: "Noun: A small domesticated feline." }, { word: "sun", hint: "Noun: The star at the center of our solar system." },
+    { word: "map", hint: "Noun: A drawing that shows where places are." }, { word: "red", hint: "Adjective: The color of a ripe tomato." }
+  ],
+  4: [
+    { word: "moon", hint: "Noun: Earth's natural satellite." }, { word: "tree", hint: "Noun: A tall plant with a trunk and branches." },
+    { word: "book", hint: "Noun: Written pages bound together." }, { word: "fish", hint: "Noun: An animal that lives and swims in water." }
+  ],
+  5: [
+    { word: "crane", hint: "Noun: A tall machine used for lifting heavy objects." }, { word: "flame", hint: "Noun: The glowing, hot part of a fire." },
+    { word: "ocean", hint: "Noun: A vast body of salt water." }, { word: "piano", hint: "Noun: A keyboard instrument with strings." }
+  ],
+  6: [
+    { word: "bridge", hint: "Noun: A structure built to cross over an obstacle." }, { word: "forest", hint: "Noun: A large area covered mainly with trees." },
+    { word: "planet", hint: "Noun: A large world that travels around a star." }, { word: "yellow", hint: "Adjective: The color of sunshine or a lemon." }
+  ],
+  7: [
+    { word: "rainbow", hint: "Noun: An arc of colors seen after rain." }, { word: "journey", hint: "Noun: Travel from one place to another." },
+    { word: "picture", hint: "Noun: An image made by drawing or photography." }, { word: "teacher", hint: "Noun: A person who helps others learn." }
+  ]
+};
+const verifiedWords = new Set(Object.values(fallbackWords).flatMap((words) => words.map(({ word }) => word)));
+const defaultStats = { played: 0, wins: 0, bestStreak: 0, bestScore: 0 };
+const keyboardRows = ["QWERTYUIOP", "ASDFGHJKL", ["ENTER", ..."ZXCVBNM", "DELETE"]];
+const statusPriority = { absent: 1, present: 2, exact: 3 };
+
+const state = {
+  answer: "",
+  wordLength: 5,
+  guesses: [],
+  current: "",
+  round: 1,
+  score: 0,
+  streak: 0,
+  seconds: 0,
+  startedAt: 0,
+  pauseStartedAt: 0,
+  timerId: 0,
+  locked: false,
+  soundEnabled: true,
+  platformMuted: false,
+  theme: "dark",
+  keyStates: {},
+  hint: "",
+  hintUsed: false,
+  wordPool: [],
+  stats: { ...defaultStats },
+  sdkReady: false,
+  gameplayActive: false,
+  audioContext: null,
+  loadToken: 0
+};
+
+const elements = {};
+
+function loadStats() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && typeof saved === "object") state.stats = { ...defaultStats, ...saved };
+  } catch { /* A blocked or corrupt local store should never block play. */ }
+}
+
+function saveStats() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stats)); } catch { /* Storage is optional. */ }
+}
+
+function loadRound() {
+  try {
+    const saved = normalizeSavedRound(JSON.parse(localStorage.getItem(ROUND_KEY)));
+    if (saved) return saved;
+    localStorage.removeItem(ROUND_KEY);
+  } catch { /* A corrupt or blocked store starts a clean round. */ }
+  return null;
+}
+
+function saveRound() {
+  if (!state.answer) return;
+  try {
+    localStorage.setItem(ROUND_KEY, JSON.stringify({
+      wordLength: state.wordLength, answer: state.answer, guesses: state.guesses, current: state.current,
+      round: state.round, score: state.score, streak: state.streak, seconds: state.seconds,
+      hint: state.hint, hintUsed: state.hintUsed
+    }));
+  } catch { /* Round persistence is optional when storage is blocked. */ }
+}
+
+function clearSavedRound() {
+  try { localStorage.removeItem(ROUND_KEY); } catch { /* Storage is optional. */ }
+}
+
+function applyTheme(theme) {
+  state.theme = theme;
+  document.documentElement.dataset.theme = theme;
+  elements.themeButton.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} theme`);
+  elements.themeButton.title = `${theme === "dark" ? "Light" : "Dark"} theme`;
+  elements.themeColor.content = theme === "dark" ? "#07091a" : "#eef1ff";
+}
+
+function loadTheme() {
+  let saved;
+  try { saved = localStorage.getItem(THEME_KEY); } catch { /* Use the system theme when storage is blocked. */ }
+  applyTheme(saved === "dark" || saved === "light" ? saved : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+}
+
+function toggleTheme() {
+  applyTheme(state.theme === "dark" ? "light" : "dark");
+  try { localStorage.setItem(THEME_KEY, state.theme); } catch { /* Theme still works for this session. */ }
+}
+
+function randomIndex(length) {
+  const random = globalThis.crypto?.getRandomValues
+    ? crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296
+    : Math.random();
+  return Math.floor(random * length);
+}
+
+async function requestWords(parameters) {
+  const query = new URLSearchParams(parameters);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+
+  try {
+    const response = await fetch(`${WORD_API}?${query}`, { signal: controller.signal });
+    if (!response.ok) throw new Error(`Word service returned ${response.status}`);
+    return response.json();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function chooseAnswer(wordLength) {
+  const start = WORD_STARTS[randomIndex(WORD_STARTS.length)];
+
+  try {
+    const pattern = `${start}${"?".repeat(wordLength - 1)}`;
+    const pool = parseWordResults(await requestWords({ sp: pattern, md: "df", max: "500" }), wordLength).sort((a, b) => b.frequency - a.frequency);
+    if (pool.length < 6) throw new Error("Word service returned too few easy words");
+    return { entry: pool[randomIndex(Math.min(pool.length, 40))], pool: pool.map(({ word }) => word) };
+  } catch (error) {
+    console.warn("Online word service unavailable; using an offline word", error);
+    const offlineWords = fallbackWords[wordLength];
+    const entry = offlineWords[randomIndex(offlineWords.length)];
+    return { entry, pool: offlineWords.map(({ word }) => word) };
+  }
+}
+
+async function validateGuess(guess) {
+  if (guess === state.answer || verifiedWords.has(guess) || state.wordPool.includes(guess)) return true;
+  const valid = isMeaningfulWord(await requestWords({ sp: guess, md: "df", max: "10" }), guess);
+  if (valid) verifiedWords.add(guess);
+  return valid;
+}
+
+function buildBoard() {
+  elements.board.replaceChildren();
+  elements.board.style.setProperty("--word-length", state.wordLength);
+  for (let row = 0; row < state.wordLength; row += 1) {
+    const rowElement = document.createElement("div");
+    rowElement.className = "board-row";
+    rowElement.setAttribute("role", "row");
+    for (let column = 0; column < state.wordLength; column += 1) {
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      tile.setAttribute("role", "gridcell");
+      tile.setAttribute("aria-label", `Row ${row + 1}, letter ${column + 1}, empty`);
+      rowElement.append(tile);
+    }
+    elements.board.append(rowElement);
+  }
+}
+
+function buildKeyboard() {
+  elements.keyboard.replaceChildren();
+  keyboardRows.forEach((row) => {
+    const rowElement = document.createElement("div");
+    rowElement.className = "key-row";
+    [...row].forEach((label) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `key${label.length > 1 ? " wide" : ""}`;
+      button.dataset.key = label;
+      button.textContent = label === "DELETE" ? "⌫" : label;
+      button.setAttribute("aria-label", label === "DELETE" ? "Delete letter" : label);
+      button.addEventListener("click", () => handleKey(label));
+      rowElement.append(button);
+    });
+    elements.keyboard.append(rowElement);
+  });
+}
+
+function renderSavedRound() {
+  state.guesses.forEach((guess, rowIndex) => {
+    const result = scoreGuess(guess, state.answer);
+    [...elements.board.children[rowIndex].children].forEach((tile, column) => {
+      tile.textContent = guess[column];
+      tile.classList.add(result[column]);
+      tile.setAttribute("aria-label", `${guess[column]}, ${result[column]}`);
+      setKeyStatus(guess[column].toUpperCase(), result[column]);
+    });
+  });
+  updateBoard();
+}
+
+function updateBoard() {
+  const currentRow = state.guesses.length;
+  [...elements.board.children].forEach((row, rowIndex) => {
+    [...row.children].forEach((tile, column) => {
+      if (rowIndex !== currentRow) return;
+      const letter = state.current[column] || "";
+      tile.textContent = letter;
+      tile.classList.toggle("filled", Boolean(letter));
+      tile.setAttribute("aria-label", `Row ${rowIndex + 1}, letter ${column + 1}, ${letter || "empty"}`);
+    });
+  });
+}
+
+function updateHeader() {
+  elements.round.textContent = state.round;
+  elements.score.textContent = state.score.toLocaleString();
+  elements.streak.textContent = state.streak;
+  elements.timer.textContent = `${Math.floor(state.seconds / 60)}:${String(state.seconds % 60).padStart(2, "0")}`;
+  elements.attemptsLeft.textContent = state.wordLength - state.guesses.length;
+  elements.wordLength.value = state.wordLength;
+  elements.wordLengthCopy.textContent = `${state.wordLength}-letter`;
+}
+
+function updateStats() {
+  elements.statPlayed.textContent = state.stats.played;
+  elements.statWins.textContent = state.stats.wins;
+  elements.statRate.textContent = `${state.stats.played ? Math.round(state.stats.wins / state.stats.played * 100) : 0}%`;
+  elements.statBest.textContent = state.stats.bestStreak;
+  elements.statScore.textContent = state.stats.bestScore.toLocaleString();
+}
+
+function showToast(message, isError = false) {
+  elements.toast.textContent = message;
+  elements.toast.className = `toast visible${isError ? " error" : ""}`;
+  clearTimeout(showToast.timeout);
+  showToast.timeout = setTimeout(() => { elements.toast.className = "toast"; }, 1800);
+}
+
+function useHint() {
+  state.hintUsed = true;
+  elements.hintText.textContent = `Hint: ${state.hint}`;
+  elements.hintText.hidden = false;
+  elements.hintButton.hidden = true;
+  saveRound();
+  playTone(520, .1);
+}
+
+function shakeRow() {
+  const row = elements.board.children[state.guesses.length];
+  row.classList.remove("shake");
+  requestAnimationFrame(() => row.classList.add("shake"));
+}
+
+function playTone(frequency, duration = .07) {
+  if (!state.soundEnabled || state.platformMuted) return;
+  try {
+    state.audioContext ||= new AudioContext();
+    if (state.audioContext.state === "suspended") state.audioContext.resume();
+    const oscillator = state.audioContext.createOscillator();
+    const gain = state.audioContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(.055, state.audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001, state.audioContext.currentTime + duration);
+    oscillator.connect(gain).connect(state.audioContext.destination);
+    oscillator.start();
+    oscillator.stop(state.audioContext.currentTime + duration);
+  } catch { /* Sound is a progressive enhancement. */ }
+}
+
+function setKeyStatus(letter, status) {
+  if ((statusPriority[state.keyStates[letter]] || 0) >= statusPriority[status]) return;
+  state.keyStates[letter] = status;
+  const key = elements.keyboard.querySelector(`[data-key="${letter}"]`);
+  key.classList.remove("absent", "present", "exact");
+  key.classList.add(status);
+}
+
+function revealGuess(guess, result) {
+  const row = elements.board.children[state.guesses.length - 1];
+  [...row.children].forEach((tile, index) => {
+    setTimeout(() => {
+      tile.classList.remove("filled");
+      tile.classList.add("reveal", result[index]);
+      tile.setAttribute("aria-label", `${guess[index]}, ${result[index]}`);
+      setKeyStatus(guess[index].toUpperCase(), result[index]);
+      playTone(result[index] === "exact" ? 620 : result[index] === "present" ? 470 : 300, .09);
+    }, index * 160);
+  });
+}
+
+function resumeAudio() {
+  if (state.audioContext?.state === "suspended") state.audioContext.resume();
+}
+
+async function callSdk(method, ...args) {
+  if (!state.sdkReady) return;
+  try { await window.CrazyGames.SDK.game[method](...args); } catch (error) { console.warn(`CrazyGames ${method} failed`, error); }
+}
+
+function gameplayStart() {
+  if (state.gameplayActive) return;
+  state.gameplayActive = true;
+  callSdk("gameplayStart");
+}
+
+function gameplayStop() {
+  if (!state.gameplayActive) return;
+  state.gameplayActive = false;
+  callSdk("gameplayStop");
+}
+
+function openDialog(dialog) {
+  if (!dialog.open) dialog.showModal();
+  if (!state.locked && !state.pauseStartedAt) state.pauseStartedAt = Date.now();
+  gameplayStop();
+}
+
+function closeDialog(dialog) {
+  if (dialog.open) dialog.close();
+  if (!state.locked) {
+    if (state.pauseStartedAt) state.startedAt += Date.now() - state.pauseStartedAt;
+    state.pauseStartedAt = 0;
+    gameplayStart();
+  }
+}
+
+function finishRound(won) {
+  clearInterval(state.timerId);
+  clearSavedRound();
+  gameplayStop();
+  state.stats.played += 1;
+  let points = 0;
+
+  if (won) {
+    state.streak += 1;
+    points = calculatePoints(state.guesses.length, state.seconds, state.streak - 1);
+    state.score += points;
+    state.stats.wins += 1;
+    state.stats.bestStreak = Math.max(state.stats.bestStreak, state.streak);
+    state.stats.bestScore = Math.max(state.stats.bestScore, state.score);
+    elements.resultEyebrow.textContent = "WORD WOVEN";
+    elements.resultTitle.textContent = state.guesses.length <= 3 ? "Masterful weaving!" : "Beautifully woven!";
+    elements.resultCopy.textContent = `Solved in ${state.guesses.length} ${state.guesses.length === 1 ? "guess" : "guesses"} and ${state.seconds} seconds.`;
+    elements.resultBadge.textContent = "✦";
+    if (reachedCelebrationMilestone(state.streak)) {
+      callSdk("happytime");
+      callSdk("reportGameCompletedPercentage", 100);
+    }
+    playTone(740, .35);
+  } else {
+    state.streak = 0;
+    elements.resultEyebrow.textContent = "THREAD LOST";
+    elements.resultTitle.textContent = "So close!";
+    elements.resultCopy.textContent = "A fresh word is ready when you are.";
+    elements.resultBadge.textContent = "↻";
+    playTone(210, .3);
+  }
+
+  elements.resultAnswer.textContent = state.answer.toUpperCase();
+  elements.resultPoints.textContent = `+${points}`;
+  saveStats();
+  updateHeader();
+  updateStats();
+  setTimeout(() => openDialog(elements.resultDialog), 900);
+}
+
+async function submitGuess() {
+  if (state.current.length !== state.wordLength) {
+    showToast(`Enter ${state.wordLength} letters`, true);
+    shakeRow();
+    playTone(180);
+    return;
+  }
+  state.locked = true;
+  const guess = state.current;
+  showToast("Checking word…");
+
+  try {
+    if (!await validateGuess(guess)) {
+      state.locked = false;
+      showToast("Not a recognized English word", true);
+      shakeRow();
+      playTone(180);
+      return;
+    }
+  } catch (error) {
+    console.warn("Unable to validate guess", error);
+    state.locked = false;
+    showToast("Dictionary unavailable — try again", true);
+    return;
+  }
+
+  const result = scoreGuess(guess, state.answer);
+  state.guesses.push(guess);
+  state.current = "";
+  updateHeader();
+  revealGuess(guess, result);
+
+  const won = guess === state.answer;
+  const lost = state.guesses.length === state.wordLength && !won;
+  if (won || lost) clearSavedRound();
+  else saveRound();
+  setTimeout(() => {
+    state.locked = won || lost;
+    if (won || lost) finishRound(won);
+  }, 880);
+}
+
+function handleKey(input) {
+  resumeAudio();
+  if (state.locked || document.querySelector("dialog[open]")) return;
+  const key = input.toUpperCase();
+  if (key === "ENTER") return submitGuess();
+  if (key === "DELETE" || key === "BACKSPACE") {
+    state.current = state.current.slice(0, -1);
+    playTone(260, .04);
+    updateBoard();
+    return saveRound();
+  }
+  if (/^[A-Z]$/.test(key) && state.current.length < state.wordLength) {
+    state.current += key.toLowerCase();
+    playTone(390, .035);
+    updateBoard();
+    saveRound();
+  }
+}
+
+function startTimer() {
+  clearInterval(state.timerId);
+  state.startedAt = Date.now() - state.seconds * 1000;
+  state.timerId = setInterval(() => {
+    state.seconds = Math.floor((Date.now() - state.startedAt) / 1000);
+    updateHeader();
+    saveRound();
+  }, 1000);
+}
+
+function restoreRound(saved) {
+  Object.assign(state, saved, {
+    startedAt: 0, pauseStartedAt: 0, locked: false, keyStates: {}, wordPool: []
+  });
+  state.loadToken += 1;
+  buildBoard();
+  buildKeyboard();
+  renderSavedRound();
+  updateHeader();
+  elements.hintButton.disabled = false;
+  elements.hintButton.hidden = state.hintUsed;
+  elements.hintText.hidden = !state.hintUsed;
+  elements.hintText.textContent = state.hintUsed ? `Hint: ${state.hint}` : "";
+  startTimer();
+  showToast("Game restored");
+  gameplayStart();
+}
+
+async function newRound() {
+  const loadToken = ++state.loadToken;
+  const wordLength = state.wordLength;
+  clearInterval(state.timerId);
+  clearSavedRound();
+  document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+  state.answer = "";
+  state.guesses = [];
+  state.current = "";
+  state.seconds = 0;
+  state.startedAt = 0;
+  state.pauseStartedAt = 0;
+  state.locked = true;
+  state.keyStates = {};
+  state.hint = "";
+  state.hintUsed = false;
+  state.wordPool = [];
+  buildBoard();
+  buildKeyboard();
+  updateHeader();
+  elements.hintButton.hidden = false;
+  elements.hintButton.disabled = true;
+  elements.hintText.hidden = true;
+  elements.hintText.textContent = "";
+  showToast("Choosing a fresh word…");
+  const { entry, pool } = await chooseAnswer(wordLength);
+  if (loadToken !== state.loadToken) return;
+  state.answer = entry.word;
+  state.hint = entry.hint;
+  state.wordPool = pool;
+  state.locked = false;
+  elements.hintButton.disabled = false;
+  showToast("Word ready");
+  startTimer();
+  saveRound();
+  if (!document.querySelector("dialog[open]")) gameplayStart();
+}
+
+function abandonRound() {
+  if (!state.guesses.length && !state.current) return newRound();
+  state.stats.played += 1;
+  state.streak = 0;
+  saveStats();
+  state.round += 1;
+  newRound();
+}
+
+function toggleSound() {
+  state.soundEnabled = !state.soundEnabled;
+  elements.soundButton.classList.toggle("is-muted", !state.soundEnabled || state.platformMuted);
+  elements.soundButton.setAttribute("aria-label", state.soundEnabled ? "Mute sound" : "Turn sound on");
+  if (state.soundEnabled) playTone(520);
+}
+
+async function initializeSdk() {
+  if (!window.CrazyGames?.SDK) return;
+  try {
+    await window.CrazyGames.SDK.init();
+    state.sdkReady = window.CrazyGames.SDK.environment !== "disabled";
+    if (!state.sdkReady) return;
+    const applySettings = (settings = {}) => {
+      state.platformMuted = Boolean(settings.muteAudio);
+      elements.soundButton.classList.toggle("is-muted", !state.soundEnabled || state.platformMuted);
+      elements.soundButton.disabled = state.platformMuted;
+      elements.soundButton.title = state.platformMuted ? "Sound muted by platform settings" : "Sound";
+    };
+    applySettings(window.CrazyGames.SDK.game.settings);
+    window.CrazyGames.SDK.game.addSettingsChangeListener(applySettings);
+    if (state.gameplayActive) callSdk("gameplayStart");
+  } catch (error) { console.warn("CrazyGames SDK unavailable; continuing in standalone mode", error); }
+}
+
+function cacheElements() {
+  Object.assign(elements, {
+    board: document.querySelector("#board"), keyboard: document.querySelector("#keyboard"), toast: document.querySelector("#toast"), hintButton: document.querySelector("#hint-button"), hintText: document.querySelector("#hint-text"),
+    round: document.querySelector("#round-number"), score: document.querySelector("#score"), streak: document.querySelector("#streak"), timer: document.querySelector("#timer"), attemptsLeft: document.querySelector("#attempts-left"), wordLength: document.querySelector("#word-length"), wordLengthCopy: document.querySelector("#word-length-copy"),
+    soundButton: document.querySelector("#sound-button"), themeButton: document.querySelector("#theme-button"), themeColor: document.querySelector("#theme-color"), helpDialog: document.querySelector("#help-dialog"), statsDialog: document.querySelector("#stats-dialog"), resultDialog: document.querySelector("#result-dialog"),
+    statPlayed: document.querySelector("#stat-played"), statWins: document.querySelector("#stat-wins"), statRate: document.querySelector("#stat-rate"), statBest: document.querySelector("#stat-best"), statScore: document.querySelector("#stat-score"),
+    resultBadge: document.querySelector("#result-badge"), resultEyebrow: document.querySelector("#result-eyebrow"), resultTitle: document.querySelector("#result-title"), resultCopy: document.querySelector("#result-copy"), resultAnswer: document.querySelector("#result-answer"), resultPoints: document.querySelector("#result-points")
+  });
+}
+
+function bindEvents() {
+  document.addEventListener("keydown", (event) => {
+    if (event.target instanceof HTMLSelectElement) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === "Enter" || event.key === "Backspace" || /^[a-z]$/i.test(event.key)) {
+      event.preventDefault();
+      handleKey(event.key);
+    }
+  });
+  document.addEventListener("touchend", resumeAudio, { passive: true });
+  document.querySelector("#help-button").addEventListener("click", () => openDialog(elements.helpDialog));
+  document.querySelector("#stats-button").addEventListener("click", () => { updateStats(); openDialog(elements.statsDialog); });
+  elements.soundButton.addEventListener("click", toggleSound);
+  elements.themeButton.addEventListener("click", toggleTheme);
+  elements.hintButton.addEventListener("click", useHint);
+  elements.wordLength.addEventListener("change", () => {
+    state.wordLength = Number(elements.wordLength.value);
+    state.round += 1;
+    newRound();
+  });
+  document.querySelector("#next-round").addEventListener("click", () => { state.round += 1; newRound(); });
+  document.querySelector("#stats-new-round").addEventListener("click", abandonRound);
+  document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => closeDialog(document.querySelector(`#${button.dataset.close}`))));
+  [elements.helpDialog, elements.statsDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) closeDialog(dialog); }));
+}
+
+if (typeof document !== "undefined") {
+  cacheElements();
+  loadTheme();
+  loadStats();
+  bindEvents();
+  const savedRound = loadRound();
+  if (savedRound) restoreRound(savedRound);
+  else newRound();
+  initializeSdk();
+}

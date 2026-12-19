@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Letter Loom artwork generator</title>
+<style>html,body{margin:0;background:#07091a;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas id="art"></canvas>
+<script>
+const canvas = document.querySelector("#art");
+const query = new URLSearchParams(location.search);
+const width = Number(query.get("width")) || 1920;
+const height = Number(query.get("height")) || 1080;
+canvas.width = width;
+canvas.height = height;
+const ctx = canvas.getContext("2d");
+const portrait = height / width > 1.2;
+const square = Math.abs(height / width - 1) < .2;
+const baseWidth = portrait || square ? 1080 : 1920;
+const baseHeight = portrait ? 1620 : 1080;
+const sx = width / baseWidth;
+const sy = height / baseHeight;
+
+function rounded(x, y, w, h, radius) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
+}
+
+function fillRounded(x, y, w, h, radius, fill, stroke, lineWidth = 0) {
+  rounded(x, y, w, h, radius);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.lineWidth = lineWidth;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+  }
+}
+
+function background(time = 0) {
+  ctx.setTransform(sx, 0, 0, sy, 0, 0);
+  const gradient = ctx.createLinearGradient(0, 0, baseWidth, baseHeight);
+  gradient.addColorStop(0, "#06081b");
+  gradient.addColorStop(.48, "#11144a");
+  gradient.addColorStop(1, "#0a0927");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, baseWidth, baseHeight);
+
+  const glows = portrait
+    ? [[-120, 300, 460, "#27e7d9"], [1110, 1240, 520, "#f245c9"], [720, 140, 360, "#7657ff"]]
+    : [[-80, 360, 500, "#27e7d9"], [1900, 910, 570, "#f245c9"], [980, 250, 480, "#7657ff"]];
+  ctx.globalCompositeOperation = "screen";
+  for (const [x, y, r, color] of glows) {
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+    glow.addColorStop(0, color + "66");
+    glow.addColorStop(1, color + "00");
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  ctx.globalCompositeOperation = "source-over";
+
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 22; i += 1) {
+    const x = (i * 241 + 70) % baseWidth;
+    const y = (i * 137 + 90 + Math.sin(time + i) * 10) % baseHeight;
+    ctx.strokeStyle = i % 3 ? "#7684ff20" : "#37e7dc35";
+    ctx.beginPath();
+    ctx.arc(x, y, 4 + i % 5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "#7280ff12";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < baseWidth; x += 72) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, baseHeight); ctx.stroke();
+  }
+  for (let y = 0; y < baseHeight; y += 72) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(baseWidth, y); ctx.stroke();
+  }
+}
+
+function tile(x, y, size, letter, color, rotation = 0, lift = 14) {
+  ctx.save();
+  ctx.translate(x + size / 2, y + size / 2);
+  ctx.rotate(rotation);
+  ctx.shadowColor = color + "88";
+  ctx.shadowBlur = size * .28;
+  fillRounded(-size / 2, -size / 2 + lift, size, size, size * .22, "#13163d", "#31376d", 2);
+  const gradient = ctx.createLinearGradient(0, -size / 2, 0, size / 2);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, color === "#2ee2b2" ? "#13aa85" : color === "#ffbc4b" ? "#e98225" : "#6943da");
+  fillRounded(-size / 2, -size / 2, size, size, size * .22, gradient, "#ffffff70", 2);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = color === "#ffbc4b" ? "#271207" : "white";
+  ctx.font = `900 ${size * .53}px Arial, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(letter, 0, 2);
+  ctx.restore();
+}
+
+function title(x, y, size, centered = true) {
+  ctx.save();
+  ctx.textAlign = centered ? "center" : "left";
+  ctx.textBaseline = "middle";
+  ctx.font = `900 ${size}px Arial Black, Arial, sans-serif`;
+  ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(8, size * .075);
+  ctx.strokeStyle = "#18113d";
+  ctx.strokeText("LETTER LOOM", x, y + size * .08);
+  const gradient = ctx.createLinearGradient(x - size * 3, y, x + size * 3, y);
+  gradient.addColorStop(0, "#ffffff");
+  gradient.addColorStop(.5, "#d9ddff");
+  gradient.addColorStop(1, "#ffffff");
+  ctx.fillStyle = gradient;
+  ctx.shadowColor = "#6c64ff";
+  ctx.shadowBlur = 28;
+  ctx.fillText("LETTER LOOM", x, y);
+  ctx.restore();
+}
+
+function cover(time = 0) {
+  background(time);
+  if (portrait) {
+    title(540, 300, 112);
+    const size = 178;
+    const gap = 28;
+    const start = 540 - (size * 2 + gap * 1.5);
+    ["L", "O", "O", "M"].forEach((letter, index) => tile(start + index * (size + gap), 625 + Math.sin(time * 2 + index) * 14, size, letter, ["#2ee2b2", "#ffbc4b", "#7657ff", "#f04dcc"][index], (index - 1.5) * .035));
+    ctx.strokeStyle = "#2de2d966";
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(130, 1180); ctx.bezierCurveTo(300, 1010, 760, 1390, 960, 1130); ctx.stroke();
+  } else if (square) {
+    title(540, 225, 94);
+    const size = 170;
+    const gap = 24;
+    const start = 540 - (size * 2 + gap * 1.5);
+    ["L", "O", "O", "M"].forEach((letter, index) => tile(start + index * (size + gap), 475 + Math.sin(time * 2 + index) * 12, size, letter, ["#2ee2b2", "#ffbc4b", "#7657ff", "#f04dcc"][index], (index - 1.5) * .035));
+    ctx.strokeStyle = "#2de2d966";
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(90, 930); ctx.bezierCurveTo(270, 760, 760, 1050, 1010, 790); ctx.stroke();
+  } else {
+    title(960, 250, 154);
+    const size = 205;
+    const gap = 36;
+    const start = 960 - (size * 2 + gap * 1.5);
+    ["L", "O", "O", "M"].forEach((letter, index) => tile(start + index * (size + gap), 490 + Math.sin(time * 2 + index) * 12, size, letter, ["#2ee2b2", "#ffbc4b", "#7657ff", "#f04dcc"][index], (index - 1.5) * .03));
+    ctx.strokeStyle = "#2de2d966";
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(210, 930); ctx.bezierCurveTo(500, 720, 1350, 1050, 1730, 780); ctx.stroke();
+  }
+}
+
+const guesses = ["CRANE", "POINT", "PLANT"];
+const answer = "PLANT";
+function resultFor(word) {
+  const result = Array(5).fill("absent");
+  const left = {};
+  for (let i = 0; i < 5; i += 1) word[i] === answer[i] ? result[i] = "exact" : left[answer[i]] = (left[answer[i]] || 0) + 1;
+  for (let i = 0; i < 5; i += 1) if (result[i] !== "exact" && left[word[i]]) { result[i] = "present"; left[word[i]] -= 1; }
+  return result;
+}
+
+function gameScene(time) {
+  background(time);
+  const p = portrait;
+  const margin = p ? 54 : 86;
+  fillRounded(margin, p ? 52 : 34, baseWidth - margin * 2, p ? 132 : 108, 34, "#171944e8", "#606dc060", 3);
+  const mark = p ? 74 : 64;
+  tile(margin + 28, p ? 70 : 45, mark, "L", "#7657ff", 0, 7);
+  ctx.fillStyle = "white"; ctx.font = `900 ${p ? 46 : 42}px Arial, sans-serif`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText("Letter Loom", margin + mark + 52, p ? 118 : 88);
+
+  const statsY = p ? 214 : 168;
+  const statsH = p ? 116 : 90;
+  fillRounded(margin, statsY, baseWidth - margin * 2, statsH, 28, "#14173be8", "#5967ba66", 3);
+  const labels = [["ROUND", "8"], ["SCORE", "2,840"], ["STREAK", "4"], ["TIME", "0:18"]];
+  labels.forEach(([label, value], i) => {
+    const x = margin + (baseWidth - margin * 2) * (i + .5) / 4;
+    ctx.textAlign = "center"; ctx.fillStyle = "#aeb8e7"; ctx.font = `800 ${p ? 20 : 16}px Arial`; ctx.fillText(label, x, statsY + statsH * .35);
+    ctx.fillStyle = "white"; ctx.font = `900 ${p ? 32 : 28}px monospace`; ctx.fillText(value, x, statsY + statsH * .7);
+  });
+
+  const boardSize = p ? 860 : 650;
+  const cell = p ? 142 : 105;
+  const gap = p ? 18 : 14;
+  const boardX = p ? 110 : 260;
+  const boardY = p ? 385 : 294;
+  fillRounded(boardX - 34, boardY - 34, boardSize + 68, p ? 810 : 590, 42, "#211941da", "#7567bb80", 3);
+  const activeGuess = Math.min(guesses.length, Math.max(0, Math.floor((time - 3) / 3) + 1));
+  for (let row = 0; row < 5; row += 1) {
+    for (let col = 0; col < 5; col += 1) {
+      const x = boardX + col * (cell + gap);
+      const y = boardY + row * (cell + gap);
+      const shown = row < activeGuess;
+      const status = shown ? resultFor(guesses[row])[col] : "empty";
+      const fill = status === "exact" ? "#20c99a" : status === "present" ? "#f7ad42" : status === "absent" ? "#3f486e" : "#191d45";
+      fillRounded(x, y + 8, cell, cell, 20, "#0b0d27", null);
+      fillRounded(x, y, cell, cell, 20, fill, shown ? "#ffffff55" : "#6370b880", 3);
+      if (shown) {
+        ctx.fillStyle = status === "present" ? "#251407" : "white";
+        ctx.font = `900 ${cell * .48}px Arial`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(guesses[row][col], x + cell / 2, y + cell / 2 + 3);
+      }
+    }
+  }
+
+  const sideX = p ? margin : 1050;
+  const sideY = p ? 1248 : 300;
+  const sideW = p ? baseWidth - margin * 2 : 690;
+  fillRounded(sideX, sideY, sideW, p ? 160 : 145, 30, "#172248e8", "#2fd7df88", 3);
+  ctx.fillStyle = "#39e1e8"; ctx.font = `900 ${p ? 24 : 22}px Arial`; ctx.textAlign = "left"; ctx.fillText("💡  HINT", sideX + 34, sideY + 42);
+  ctx.fillStyle = "#eef1ff"; ctx.font = `700 ${p ? 24 : 23}px Arial`; ctx.textBaseline = "top";
+  const hint = "Noun: A living organism that grows in soil.";
+  const words = hint.split(" "); let line = ""; let y = sideY + 72;
+  for (const word of words) {
+    const next = line + word + " ";
+    if (ctx.measureText(next).width > sideW - 68) { ctx.fillText(line, sideX + 34, y); line = word + " "; y += p ? 32 : 30; } else line = next;
+  }
+  ctx.fillText(line, sideX + 34, y);
+
+  if (!p) {
+    const keys = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+    keys.forEach((row, rowIndex) => {
+      const keyW = rowIndex === 2 ? 72 : 64; const keyGap = 9;
+      const total = row.length * keyW + (row.length - 1) * keyGap;
+      row.split("").forEach((letter, i) => {
+        const x = 1050 + (690 - total) / 2 + i * (keyW + keyGap); const y = 500 + rowIndex * 86;
+        fillRounded(x, y, keyW, 70, 13, "#343d68", "#6e7bc4", 2);
+        ctx.fillStyle = "white"; ctx.font = "900 25px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(letter, x + keyW / 2, y + 36);
+      });
+    });
+  }
+
+  if (activeGuess === 3 && time > 11.6) {
+    ctx.fillStyle = "#08102dcc"; ctx.fillRect(0, 0, baseWidth, baseHeight);
+    fillRounded(p ? 120 : 570, p ? 510 : 280, p ? 840 : 780, p ? 510 : 480, 46, "#1d204feb", "#39e1e899", 4);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#39e1e8"; ctx.font = `900 ${p ? 36 : 30}px Arial`; ctx.fillText("WORD WOVEN", baseWidth / 2, p ? 620 : 375);
+    ctx.fillStyle = "white"; ctx.font = `900 ${p ? 66 : 58}px Arial`; ctx.fillText("Beautifully woven!", baseWidth / 2, p ? 710 : 455);
+    ["P", "L", "A", "N", "T"].forEach((letter, i) => tile(baseWidth / 2 - (p ? 325 : 270) + i * (p ? 132 : 110), p ? 790 : 520, p ? 110 : 92, letter, "#2ee2b2", 0, 7));
+  }
+}
+
+window.makePng = () => {
+  cover(.7);
+  return canvas.toDataURL("image/png");
+};
+
+window.recordVideo = () => new Promise((resolve, reject) => {
+  if (!window.MediaRecorder) return reject(new Error("MediaRecorder unavailable"));
+  const stream = canvas.captureStream(30);
+  const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: portrait ? 5000000 : 6000000 });
+  const chunks = [];
+  recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+  recorder.onerror = event => reject(event.error);
+  recorder.onstop = () => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(new Blob(chunks, { type: mimeType }));
+  };
+  const started = performance.now();
+  function frame(now) {
+    const elapsed = (now - started) / 1000;
+    if (elapsed < 1.7) cover(elapsed);
+    else gameScene(elapsed);
+    if (elapsed < 15) requestAnimationFrame(frame);
+    else recorder.stop();
+  }
+  cover(0);
+  recorder.start(1000);
+  requestAnimationFrame(frame);
+});
+
+cover(.7);
+</script>
+</html>
