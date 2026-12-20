@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculatePoints, formatHint, isMeaningfulWord, normalizeSavedRound, parseWordResults, reachedCelebrationMilestone, scoreGuess } from "./game.js";
+import { readFileSync } from "node:fs";
+import { calculatePoints, formatHint, isCrazyGamesHost, isMeaningfulWord, normalizeSavedRound, parseWordResults, reachedCelebrationMilestone, scoreGuess } from "./game.js";
 
 test("scores exact, present, and absent letters", () => {
   assert.deepEqual(scoreGuess("crane", "candy"), ["exact", "absent", "present", "present", "absent"]);
@@ -22,6 +23,13 @@ test("only a meaningful streak triggers the platform celebration", () => {
   assert.equal(reachedCelebrationMilestone(1), false);
   assert.equal(reachedCelebrationMilestone(5), true);
   assert.equal(reachedCelebrationMilestone(6), false);
+});
+
+test("CrazyGames SDK loads only on CrazyGames hosts", () => {
+  assert.equal(isCrazyGamesHost("crazygames.com"), true);
+  assert.equal(isCrazyGamesHost("games.crazygames.com"), true);
+  assert.equal(isCrazyGamesHost("letter-loom.vercel.app"), false);
+  assert.equal(isCrazyGamesHost("crazygames.com.example.org"), false);
 });
 
 test("dictionary results keep safe five-letter words with useful hints", () => {
@@ -59,4 +67,15 @@ test("saved active rounds are validated before restoration", () => {
   assert.deepEqual(normalizeSavedRound(saved), saved);
   assert.equal(normalizeSavedRound({ ...saved, current: "toolong" }), null);
   assert.equal(normalizeSavedRound({ ...saved, guesses: ["sun"] }), null);
+});
+
+test("public information pages and crawler files remain available", () => {
+  for (const page of ["index.html", "about.html", "privacy.html", "terms.html", "contact.html"]) {
+    const html = readFileSync(page, "utf8");
+    assert.match(html, /<title>[^<]+<\/title>/);
+    assert.match(html, /href="privacy\.html"/);
+    assert.match(html, /href="contact\.html"/);
+  }
+  assert.equal(readFileSync("ads.txt", "utf8").trim(), "google.com, pub-4049662098933376, DIRECT, f08c47fec0942fa0");
+  assert.match(readFileSync("robots.txt", "utf8"), /User-agent: \*\s+Allow: \//);
 });

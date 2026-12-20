@@ -108,6 +108,7 @@ const verifiedWords = new Set(Object.values(fallbackWords).flatMap((words) => wo
 const defaultStats = { played: 0, wins: 0, bestStreak: 0, bestScore: 0 };
 const keyboardRows = ["QWERTYUIOP", "ASDFGHJKL", ["ENTER", ..."ZXCVBNM", "DELETE"]];
 const statusPriority = { absent: 1, present: 2, exact: 3 };
+export const isCrazyGamesHost = (hostname) => /(^|\.)crazygames\.com$/i.test(hostname);
 
 const state = {
   answer: "",
@@ -597,8 +598,15 @@ function toggleSound() {
 }
 
 async function initializeSdk() {
-  if (!window.CrazyGames?.SDK) return;
+  if (!isCrazyGamesHost(location.hostname)) return;
   try {
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://sdk.crazygames.com/crazygames-sdk-v3.js";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
     await window.CrazyGames.SDK.init();
     state.sdkReady = window.CrazyGames.SDK.environment !== "disabled";
     if (!state.sdkReady) return;
