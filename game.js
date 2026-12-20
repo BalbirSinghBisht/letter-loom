@@ -634,7 +634,8 @@ function cacheElements() {
 
 function bindEvents() {
   document.addEventListener("keydown", (event) => {
-    if (event.target instanceof HTMLSelectElement) return;
+    if (event.target instanceof HTMLSelectElement || event.target instanceof HTMLAnchorElement) return;
+    if (event.key === "Enter" && event.target instanceof HTMLButtonElement && event.target.matches(":focus-visible")) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === "Enter" || event.key === "Backspace" || /^[a-z]$/i.test(event.key)) {
       event.preventDefault();

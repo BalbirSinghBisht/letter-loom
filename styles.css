@@ -51,7 +51,7 @@ button:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
   border:1px solid var(--line); border-radius:20px; background:linear-gradient(135deg,color-mix(in srgb,var(--surface) 92%,var(--violet) 8%),var(--surface));
   box-shadow:0 8px 0 rgba(4,7,27,.36),0 18px 45px rgba(5,7,27,.24),inset 0 1px 0 rgba(255,255,255,.13); backdrop-filter:blur(22px);
 }
-.brand { display:flex; align-items:center; gap:12px; }
+.brand { margin:0; display:flex; align-items:center; gap:12px; }
 .brand-mark { display:grid; grid-template-columns:repeat(2,8px); gap:3px; place-content:center; width:44px; height:44px; border:1px solid rgba(255,255,255,.25); border-radius:13px; background:linear-gradient(145deg,#875dff,#4a37bd); box-shadow:0 5px 0 #29206f,0 10px 25px rgba(89,64,221,.38),inset 0 1px 0 rgba(255,255,255,.45); transform:rotate(-4deg); }
 .brand-mark span { width:8px; height:8px; border-radius:3px; background:var(--cyan); box-shadow:0 2px 0 #087a8e; }
 .brand-mark span:nth-child(2) { background:var(--gold); box-shadow:0 2px 0 #a25d10; }
@@ -210,3 +210,7 @@ kbd { padding:2px 6px; border:1px solid var(--line); border-radius:5px; backgrou
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } }
 .site-footer{position:relative;z-index:2;padding:4px var(--safe-right) max(10px,env(safe-area-inset-bottom));text-align:center}.site-footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}.site-footer a{min-height:24px;display:inline-flex;align-items:center;padding-inline:3px;color:var(--muted);font-size:12px;font-weight:700;text-decoration:none}.site-footer a:hover,.site-footer a:focus-visible{color:var(--accent-ink);text-decoration:underline;text-underline-offset:4px}.site-footer a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+:root[data-theme="light"] { --muted:#515b82; }
+:root[data-theme="light"] :is(.mode-badge,.hint-button,.key.wide,.eyebrow,.answer-pill) { color:#07627b; }
+:root[data-theme="light"] :is(.tries-badge,.best-score strong,.round-points strong) { color:#854808; }
+@media(max-width:360px){.topbar{gap:4px}.header-actions{gap:4px}.brand{gap:5px}.brand strong{font-size:17px}.brand small{display:none}}
