@@ -137,6 +137,7 @@ const state = {
   wordLength: 5,
   guesses: [],
   current: "",
+  pattern: "",
   round: 1,
   score: 0,
   streak: 0,
@@ -306,19 +307,22 @@ function renderSavedRound() {
       setKeyStatus(guess[column].toUpperCase(), result[column]);
     });
   });
-  updateBoard();
+}
+
+export function fillRow(pattern, current) {
+  return [...pattern.toLowerCase()].map((letter, i) => letter === "_" ? current[i] || "_" : letter).join("");
 }
 
 function updateBoard() {
   const currentRow = state.guesses.length;
-  [...elements.board.children].forEach((row, rowIndex) => {
-    [...row.children].forEach((tile, column) => {
-      if (rowIndex !== currentRow) return;
-      const letter = state.current[column] || "";
-      tile.textContent = letter;
-      tile.classList.toggle("filled", Boolean(letter));
-      tile.setAttribute("aria-label", `Row ${rowIndex + 1}, letter ${column + 1}, ${letter || "empty"}`);
-    });
+  const letters = fillRow(state.pattern, state.current);
+  [...elements.board.children[currentRow].children].forEach((tile, column) => {
+    const fixed = state.pattern[column] !== "_";
+    const letter = letters[column] === "_" ? "" : letters[column];
+    tile.textContent = letter;
+    tile.classList.toggle("exact", fixed);
+    tile.classList.toggle("filled", !fixed && Boolean(letter));
+    tile.setAttribute("aria-label", `Row ${currentRow + 1}, letter ${column + 1}, ${letter || "empty"}${fixed ? ", correct" : ""}`);
   });
 }
 
@@ -351,8 +355,8 @@ function updateHints() {
   const { pattern, remaining, next } = letterHints(state.answer, state.guesses, state.revealed);
   elements.hintText.hidden = !state.hint;
   elements.hintText.textContent = state.hint;
-  elements.pattern.textContent = pattern;
-  elements.pattern.setAttribute("aria-label", [...pattern].map(ch => ch === "_" ? "blank" : ch).join(", "));
+  state.pattern = pattern;
+  if (pattern) updateBoard();
   elements.hintButton.textContent = `💡 Hint · ${remaining} left`;
   elements.hintButton.disabled = state.locked || next < 0;
 }
@@ -487,7 +491,8 @@ function finishRound(won) {
 }
 
 async function submitGuess() {
-  if (state.current.length !== state.wordLength) {
+  const guess = fillRow(state.pattern, state.current);
+  if (guess.includes("_")) {
     showToast(`Enter ${state.wordLength} letters`, true);
     shakeRow();
     playTone(180);
@@ -495,7 +500,6 @@ async function submitGuess() {
   }
   state.locked = true;
   elements.hintButton.disabled = true;
-  const guess = state.current;
   showToast("Checking word…");
 
   try {
@@ -538,13 +542,19 @@ function handleKey(input) {
   const key = input.toUpperCase();
   if (key === "ENTER") return submitGuess();
   if (key === "DELETE" || key === "BACKSPACE") {
-    state.current = state.current.slice(0, -1);
+    let end = state.current.length - 1;
+    while (end >= 0 && state.pattern[end] !== "_") end -= 1;
+    if (end < 0) return;
+    state.current = state.current.slice(0, end);
     playTone(260, .04);
     updateBoard();
     return saveRound();
   }
-  if (/^[A-Z]$/.test(key) && state.current.length < state.wordLength) {
-    state.current += key.toLowerCase();
+  if (/^[A-Z]$/.test(key)) {
+    const row = fillRow(state.pattern, state.current);
+    const blank = row.indexOf("_");
+    if (blank < 0) return;
+    state.current = row.slice(0, blank) + key.toLowerCase();
     playTone(390, .035);
     updateBoard();
     saveRound();
@@ -647,7 +657,7 @@ async function initializeSdk() {
 
 function cacheElements() {
   Object.assign(elements, {
-    board: document.querySelector("#board"), keyboard: document.querySelector("#keyboard"), toast: document.querySelector("#toast"), hintButton: document.querySelector("#hint-button"), hintText: document.querySelector("#hint-text"), pattern: document.querySelector("#pattern"),
+    board: document.querySelector("#board"), keyboard: document.querySelector("#keyboard"), toast: document.querySelector("#toast"), hintButton: document.querySelector("#hint-button"), hintText: document.querySelector("#hint-text"),
     round: document.querySelector("#round-number"), score: document.querySelector("#score"), streak: document.querySelector("#streak"), timer: document.querySelector("#timer"), attemptsLeft: document.querySelector("#attempts-left"), wordLength: document.querySelector("#word-length"), wordLengthCopy: document.querySelector("#word-length-copy"),
     soundButton: document.querySelector("#sound-button"), themeButton: document.querySelector("#theme-button"), themeColor: document.querySelector("#theme-color"), helpDialog: document.querySelector("#help-dialog"), statsDialog: document.querySelector("#stats-dialog"), resultDialog: document.querySelector("#result-dialog"),
     statPlayed: document.querySelector("#stat-played"), statWins: document.querySelector("#stat-wins"), statRate: document.querySelector("#stat-rate"), statBest: document.querySelector("#stat-best"), statScore: document.querySelector("#stat-score"),

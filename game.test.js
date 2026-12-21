@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { hintLimit, letterHints, calculatePoints, formatHint, isCrazyGamesHost, isMeaningfulWord, normalizeSavedRound, parseWordResults, reachedCelebrationMilestone, scoreGuess } from "./game.js";
+import { fillRow, hintLimit, letterHints, calculatePoints, formatHint, isCrazyGamesHost, isMeaningfulWord, normalizeSavedRound, parseWordResults, reachedCelebrationMilestone, scoreGuess } from "./game.js";
 
 test("scores exact, present, and absent letters", () => {
   assert.deepEqual(scoreGuess("crane", "candy"), ["exact", "absent", "present", "present", "absent"]);
@@ -90,4 +90,11 @@ test("hints prioritize misplaced letters and skip known positions", () => {
   assert.equal(letterHints("apple", ["plump"], [1]).next, 2);
   assert.equal(letterHints("apple", ["pound"], [1]).next, 0);
   assert.equal(letterHints("cat", ["car", "bat"], []).next, -1);
+});
+
+test("fixed boxes keep their positions over partial or restored guesses", () => {
+  assert.equal(fillRow("_RA_E", ""), "_ra_e");
+  assert.equal(fillRow("_RA_E", "cl"), "cra_e");
+  assert.equal(fillRow("_RA_E", "cran"), "crane");
+  assert.equal(fillRow("_____", "cl"), "cl___");
 });

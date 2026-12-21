@@ -93,8 +93,6 @@ button:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
 .tries-badge { color:var(--gold); }
 .tries-badge strong { font-family:"Space Mono",monospace; }
 .assist-line { width:100%; min-width:0; display:grid; justify-items:center; gap:5px; }
-.hint-controls { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; }
-#pattern { font:700 18px monospace; letter-spacing:.2em; color:var(--accent-ink); }
 .toast { text-align:center; min-height:28px; padding:5px 13px; border:1px solid transparent; border-radius:999px; color:transparent; font-size:12px; font-weight:800; pointer-events:none; transition:color .2s,background .2s; }
 .toast.visible { color:var(--ink); border-color:var(--line); background:var(--surface-hover); box-shadow:0 7px 20px rgba(0,0,0,.25); backdrop-filter:blur(12px); }
 .toast.error { color:#fff; background:rgba(218,45,92,.92); }

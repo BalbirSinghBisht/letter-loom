@@ -74,10 +74,7 @@
 
         <div class="assist-line">
           <p id="hint-text" class="hint-text" role="status" hidden></p>
-          <div class="hint-controls">
-            <span id="pattern" role="status"></span>
-            <button id="hint-button" class="hint-button" type="button" disabled>💡 Hint</button>
-          </div>
+          <button id="hint-button" class="hint-button" type="button" disabled>💡 Hint</button>
           <div id="toast" class="toast" role="status" aria-live="polite"></div>
         </div>
         <div id="board" class="board" role="grid" aria-label="Guess board"></div>
@@ -103,7 +100,7 @@
         <ul class="rules">
           <li>Only recognized English words of the selected length are accepted. Invalid entries show a message and do not use a try.</li>
           <li>Letters may appear more than once; feedback accounts for duplicates.</li>
-          <li>The description is always visible. <strong>Hint</strong> reveals one letter in place, prioritizing gold letters. You get one hint per two letters, rounded down. Hints cost no tries.</li>
+          <li>The description is always visible. <strong>Hint</strong> reveals one letter in place, prioritizing gold letters. You get one hint per two letters, rounded down. Green letters and hints fill the next row automatically. Type only the missing letters.</li>
           <li>Solve quickly and in fewer guesses to earn more points.</li>
           <li>A win grows your streak. A missed word resets it.</li>
           <li>You can play unlimited rounds. Your active game and statistics are saved on this device.</li>
