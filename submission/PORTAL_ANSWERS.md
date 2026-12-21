@@ -40,10 +40,10 @@ Landscape and portrait
 Weave hidden words in fast, colorful 3–7 letter puzzles with unlimited rounds.
 
 **Full description**  
-Letter Loom is a colorful endless word puzzle. Choose a word length from 3 to 7, then find the hidden English word in the same number of tries. Every valid guess reveals exact, misplaced, and unused letters. Reveal a complete definition clue whenever you need help, build a winning streak, and chase a higher score across unlimited rounds. Invalid letter combinations do not consume a turn, and the active round and statistics are saved on the device so players can continue after refreshing.
+Letter Loom is a colorful endless word puzzle. Choose a word length from 3 to 7, then find the hidden English word in the same number of tries. Every valid guess reveals exact, misplaced, and unused letters. Read the description and use limited hints to place letters, build a winning streak, and chase a higher score across unlimited rounds. Invalid letter combinations do not consume a turn, and the active round and statistics are saved on the device so players can continue after refreshing.
 
 **How to play / instructions**  
-Choose a word length from 3 to 7. The selected length is also the number of tries: a 3-letter game gives 3 tries. Enter a recognized English word of that length and press Enter. Green letters are correct and in the right position, gold letters are in the word but in another position, and gray letters are not in the word. Invalid entries show a message and do not use a try. Use Reveal hint for a complete definition clue. Solve quickly and in fewer guesses to earn more points.
+Choose a word length from 3 to 7. The selected length is also the number of tries: a 3-letter game gives 3 tries. Enter a recognized English word of that length and press Enter. Green letters are correct and in the right position, gold letters are in the word but in another position, and gray letters are not in the word. Invalid entries show a message and do not use a try. Hint reveals a letter in place, prioritizing gold letters. You get one hint per two letters, rounded down. Solve quickly and in fewer guesses to earn more points.
 
 **Controls**  
 Keyboard: press A–Z to enter letters, Enter to submit, and Backspace to delete. Mouse or touch: use the on-screen keyboard. Use the lightbulb button for a hint, the moon/sun button to change theme, the speaker button for sound, the chart button for statistics, and the question-mark button for instructions.

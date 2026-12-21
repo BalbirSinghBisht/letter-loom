@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { calculatePoints, formatHint, isCrazyGamesHost, isMeaningfulWord, normalizeSavedRound, parseWordResults, reachedCelebrationMilestone, scoreGuess } from "./game.js";
+import { hintLimit, letterHints, calculatePoints, formatHint, isCrazyGamesHost, isMeaningfulWord, normalizeSavedRound, parseWordResults, reachedCelebrationMilestone, scoreGuess } from "./game.js";
 
 test("scores exact, present, and absent letters", () => {
   assert.deepEqual(scoreGuess("crane", "candy"), ["exact", "absent", "present", "present", "absent"]);
@@ -63,8 +63,10 @@ test("guess validation accepts meaningful words and rejects random letters", () 
 });
 
 test("saved active rounds are validated before restoration", () => {
-  const saved = { wordLength: 3, answer: "sun", guesses: ["cat"], current: "to", round: 4, score: 900, streak: 2, seconds: 37, hint: "Noun: A star.", hintUsed: true };
+  const saved = { wordLength: 3, answer: "sun", guesses: ["cat"], current: "to", round: 4, score: 900, streak: 2, seconds: 37, hint: "Noun: A star.", revealed: [1] };
   assert.deepEqual(normalizeSavedRound(saved), saved);
+  assert.deepEqual(normalizeSavedRound({ ...saved, revealed: undefined, hintUsed: true }).revealed, []);
+  for (const revealed of [[3], [-1], [0, 1], "a"]) assert.equal(normalizeSavedRound({ ...saved, revealed }), null);
   assert.equal(normalizeSavedRound({ ...saved, current: "toolong" }), null);
   assert.equal(normalizeSavedRound({ ...saved, guesses: ["sun"] }), null);
 });
@@ -78,4 +80,14 @@ test("public information pages and crawler files remain available", () => {
   }
   assert.equal(readFileSync("ads.txt", "utf8").trim(), "google.com, pub-4049662098933376, DIRECT, f08c47fec0942fa0");
   assert.match(readFileSync("robots.txt", "utf8"), /User-agent: \*\s+Allow: \//);
+});
+
+test("hints prioritize misplaced letters and skip known positions", () => {
+  assert.deepEqual([3, 4, 5, 6, 7].map(hintLimit), [1, 2, 2, 3, 3]);
+  assert.deepEqual(letterHints("crane", ["reach"], []), { pattern: "__A__", remaining: 2, next: 1 });
+  assert.deepEqual(letterHints("crane", ["crate"], []), { pattern: "CRA_E", remaining: 2, next: 3 });
+  assert.deepEqual(letterHints("crane", [], [0, 1]), { pattern: "CR___", remaining: 0, next: -1 });
+  assert.equal(letterHints("apple", ["plump"], [1]).next, 2);
+  assert.equal(letterHints("apple", ["pound"], [1]).next, 0);
+  assert.equal(letterHints("cat", ["car", "bat"], []).next, -1);
 });

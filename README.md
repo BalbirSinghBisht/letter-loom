@@ -1,6 +1,6 @@
 # Letter Loom
 
-A dependency-free HTML5 word game built for CrazyGames. Players choose a 3–7 letter word length and receive the same number of turns, earning points for fast, efficient solves across unlimited rounds. Easy answers, guess validation, and definition hints come from Datamuse instead of a fixed bundled list, with small offline fallbacks. Invalid letter combinations do not consume a try.
+A dependency-free HTML5 word game built for CrazyGames. Players choose a 3–7 letter word length and receive the same number of turns, earning points for fast, efficient solves across unlimited rounds. Easy answers, guess validation, and word descriptions come from Datamuse instead of a fixed bundled list, with small offline fallbacks. Invalid letter combinations do not consume a try.
 
 Active rounds, settings, and statistics are stored in browser local storage so a refresh resumes the same game.
 
@@ -24,7 +24,7 @@ Open `http://localhost:8080`. Run logic tests with `npm test`.
 
 Suggested portal instructions:
 
-> Choose a word length from 3 to 7. That number is also your turn limit. Enter a recognized English word of that length, then press Enter. Invalid words do not use a try. Green letters are correct and in the right place, gold letters appear elsewhere in the word, and gray letters are not used. Reveal a definition hint at any time.
+> Choose a word length from 3 to 7. That number is also your turn limit. Enter a recognized English word of that length, then press Enter. Invalid words do not use a try. Green letters are correct and in the right place, gold letters appear elsewhere in the word, and gray letters are not used. Read the description and use limited hints to reveal letters.
 
 Suggested controls:
 

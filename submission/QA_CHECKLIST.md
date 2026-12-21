@@ -36,7 +36,7 @@ Mark every unchecked item in the CrazyGames Preview/QA tool before submission.
 - [ ] A Datamuse failure falls back to an offline answer and never consumes a turn for a failed validation request.
 - [ ] 3-, 4-, 5-, 6-, and 7-letter modes each show the same number of rows/tries as letters.
 - [ ] A valid word is accepted; random letters are rejected without using a try.
-- [ ] The full definition hint is readable and never truncated.
+- [ ] The word description is readable and never truncated.
 - [ ] Refresh during an active round restores the answer, guesses, current letters, hint state, score, streak, and timer.
 - [ ] Dark and light themes are readable.
 - [ ] Help contains complete instructions before the player needs them.
@@ -49,7 +49,7 @@ Mark every unchecked item in the CrazyGames Preview/QA tool before submission.
 1. Start a 3-letter round.
 2. Enter two random/non-words and confirm the try count remains 3.
 3. Enter a recognized word and confirm the row is consumed and colors reveal correctly.
-4. Reveal the hint and confirm the complete clue remains visible.
+4. Tap Hint and check that a letter appears in place, the description stays visible, and the toast clears the button.
 5. Refresh and confirm the same round returns.
 6. Finish the round, start another, and verify score/streak/statistics.
 7. Change to 7 letters and verify exactly 7 columns and 7 turns.

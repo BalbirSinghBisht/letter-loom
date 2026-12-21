@@ -59,6 +59,28 @@ export function parseWordResults(results, wordLength = 5) {
   });
 }
 
+export const hintLimit = (length) => Math.floor(length / 2);
+
+export function letterHints(answer, guesses, revealed) {
+  const pattern = [...answer].map((letter, i) =>
+    revealed.includes(i) || guesses.some(guess => guess[i] === letter) ? letter : "_");
+  const remaining = hintLimit(answer.length) - revealed.length;
+  let next = pattern.indexOf("_");
+  for (const guess of guesses) {
+    const result = scoreGuess(guess, answer);
+    const misplaced = [...guess].find((letter, i) => {
+      if (result[i] !== "present") return false;
+      const matches = [...guess].filter((ch, j) => ch === letter && result[j] !== "absent").length;
+      return matches > pattern.filter(ch => ch === letter).length;
+    });
+    if (misplaced) {
+      next = [...answer].findIndex((letter, i) => letter === misplaced && pattern[i] === "_");
+      break;
+    }
+  }
+  return { pattern: pattern.join("").toUpperCase(), remaining, next: remaining > 0 ? next : -1 };
+}
+
 export function normalizeSavedRound(saved) {
   const wordLength = Number(saved?.wordLength);
   const answer = String(saved?.answer || "").toLowerCase();
@@ -68,12 +90,15 @@ export function normalizeSavedRound(saved) {
   if (!Number.isInteger(wordLength) || wordLength < 3 || wordLength > 7 || !validWord(answer)) return null;
   if (!Array.isArray(guesses) || guesses.length >= wordLength || !guesses.every(validWord) || guesses.includes(answer)) return null;
   if (!/^[a-z]*$/.test(current) || current.length > wordLength || typeof saved.hint !== "string" || !saved.hint) return null;
+  const revealed = saved.revealed ?? [];
+  if (!Array.isArray(revealed) || revealed.length > hintLimit(wordLength) || new Set(revealed).size !== revealed.length ||
+      !revealed.every(i => Number.isInteger(i) && i >= 0 && i < wordLength)) return null;
   const numbers = [saved.round, saved.score, saved.streak, saved.seconds];
   if (!numbers.every((value) => Number.isInteger(value) && value >= 0) || saved.round < 1) return null;
   return {
     wordLength, answer, guesses: [...guesses], current,
     round: saved.round, score: saved.score, streak: saved.streak, seconds: saved.seconds,
-    hint: saved.hint, hintUsed: Boolean(saved.hintUsed)
+    hint: saved.hint, revealed
   };
 }
 
@@ -127,7 +152,7 @@ const state = {
   theme: "dark",
   keyStates: {},
   hint: "",
-  hintUsed: false,
+  revealed: [],
   wordPool: [],
   stats: { ...defaultStats },
   sdkReady: false,
@@ -164,7 +189,7 @@ function saveRound() {
     localStorage.setItem(ROUND_KEY, JSON.stringify({
       wordLength: state.wordLength, answer: state.answer, guesses: state.guesses, current: state.current,
       round: state.round, score: state.score, streak: state.streak, seconds: state.seconds,
-      hint: state.hint, hintUsed: state.hintUsed
+      hint: state.hint, revealed: state.revealed
     }));
   } catch { /* Round persistence is optional when storage is blocked. */ }
 }
@@ -324,11 +349,23 @@ function showToast(message, isError = false) {
   showToast.timeout = setTimeout(() => { elements.toast.className = "toast"; }, 1800);
 }
 
+function updateHints() {
+  const { pattern, remaining, next } = letterHints(state.answer, state.guesses, state.revealed);
+  elements.hintText.hidden = !state.hint;
+  elements.hintText.textContent = state.hint;
+  elements.pattern.textContent = pattern;
+  elements.pattern.setAttribute("aria-label", [...pattern].map(ch => ch === "_" ? "blank" : ch).join(", "));
+  elements.hintButton.textContent = `💡 Hint · ${remaining} left`;
+  elements.hintButton.disabled = state.locked || next < 0;
+}
+
 function useHint() {
-  state.hintUsed = true;
-  elements.hintText.textContent = `Hint: ${state.hint}`;
-  elements.hintText.hidden = false;
-  elements.hintButton.hidden = true;
+  if (state.locked) return;
+  const { next } = letterHints(state.answer, state.guesses, state.revealed);
+  if (next < 0) return;
+  state.revealed.push(next);
+  updateHints();
+  showToast(`Letter ${next + 1} is ${state.answer[next].toUpperCase()}`);
   saveRound();
   playTone(520, .1);
 }
@@ -461,12 +498,14 @@ async function submitGuess() {
     return;
   }
   state.locked = true;
+  elements.hintButton.disabled = true;
   const guess = state.current;
   showToast("Checking word…");
 
   try {
     if (!await validateGuess(guess)) {
       state.locked = false;
+      updateHints();
       showToast("Not a recognized English word", true);
       shakeRow();
       playTone(180);
@@ -475,6 +514,7 @@ async function submitGuess() {
   } catch (error) {
     console.warn("Unable to validate guess", error);
     state.locked = false;
+    updateHints();
     showToast("Dictionary unavailable — try again", true);
     return;
   }
@@ -492,6 +532,7 @@ async function submitGuess() {
   setTimeout(() => {
     state.locked = won || lost;
     if (won || lost) finishRound(won);
+    else updateHints();
   }, 880);
 }
 
@@ -533,10 +574,7 @@ function restoreRound(saved) {
   buildKeyboard();
   renderSavedRound();
   updateHeader();
-  elements.hintButton.disabled = false;
-  elements.hintButton.hidden = state.hintUsed;
-  elements.hintText.hidden = !state.hintUsed;
-  elements.hintText.textContent = state.hintUsed ? `Hint: ${state.hint}` : "";
+  updateHints();
   startTimer();
   showToast("Game restored");
   gameplayStart();
@@ -557,15 +595,12 @@ async function newRound() {
   state.locked = true;
   state.keyStates = {};
   state.hint = "";
-  state.hintUsed = false;
+  state.revealed = [];
   state.wordPool = [];
   buildBoard();
   buildKeyboard();
   updateHeader();
-  elements.hintButton.hidden = false;
-  elements.hintButton.disabled = true;
-  elements.hintText.hidden = true;
-  elements.hintText.textContent = "";
+  updateHints();
   showToast("Choosing a fresh word…");
   const { entry, pool } = await chooseAnswer(wordLength);
   if (loadToken !== state.loadToken) return;
@@ -573,7 +608,7 @@ async function newRound() {
   state.hint = entry.hint;
   state.wordPool = pool;
   state.locked = false;
-  elements.hintButton.disabled = false;
+  updateHints();
   showToast("Word ready");
   startTimer();
   saveRound();
@@ -616,7 +651,7 @@ async function initializeSdk() {
 
 function cacheElements() {
   Object.assign(elements, {
-    board: document.querySelector("#board"), keyboard: document.querySelector("#keyboard"), toast: document.querySelector("#toast"), hintButton: document.querySelector("#hint-button"), hintText: document.querySelector("#hint-text"),
+    board: document.querySelector("#board"), keyboard: document.querySelector("#keyboard"), toast: document.querySelector("#toast"), hintButton: document.querySelector("#hint-button"), hintText: document.querySelector("#hint-text"), pattern: document.querySelector("#pattern"),
     round: document.querySelector("#round-number"), score: document.querySelector("#score"), streak: document.querySelector("#streak"), timer: document.querySelector("#timer"), attemptsLeft: document.querySelector("#attempts-left"), wordLength: document.querySelector("#word-length"), wordLengthCopy: document.querySelector("#word-length-copy"),
     soundButton: document.querySelector("#sound-button"), themeButton: document.querySelector("#theme-button"), themeColor: document.querySelector("#theme-color"), helpDialog: document.querySelector("#help-dialog"), statsDialog: document.querySelector("#stats-dialog"), resultDialog: document.querySelector("#result-dialog"),
     statPlayed: document.querySelector("#stat-played"), statWins: document.querySelector("#stat-wins"), statRate: document.querySelector("#stat-rate"), statBest: document.querySelector("#stat-best"), statScore: document.querySelector("#stat-score"),

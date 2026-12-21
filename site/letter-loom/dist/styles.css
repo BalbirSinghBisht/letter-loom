@@ -92,12 +92,14 @@ button:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
 .mode-badge i { display:inline-block; width:6px; height:6px; margin-right:4px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
 .tries-badge { color:var(--gold); }
 .tries-badge strong { font-family:"Space Mono",monospace; }
-.assist-line { position:relative; width:100%; min-height:30px; margin-bottom:3px; display:flex; align-items:center; justify-content:center; gap:8px; }
-.toast { position:absolute; z-index:3; min-height:28px; padding:5px 13px; border:1px solid transparent; border-radius:999px; color:transparent; font-size:12px; font-weight:800; pointer-events:none; transition:color .2s,background .2s; }
+.assist-line { width:100%; min-width:0; display:grid; justify-items:center; gap:5px; }
+.hint-controls { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; }
+#pattern { font:700 18px monospace; letter-spacing:.2em; color:var(--accent-ink); }
+.toast { text-align:center; min-height:28px; padding:5px 13px; border:1px solid transparent; border-radius:999px; color:transparent; font-size:12px; font-weight:800; pointer-events:none; transition:color .2s,background .2s; }
 .toast.visible { color:var(--ink); border-color:var(--line); background:var(--surface-hover); box-shadow:0 7px 20px rgba(0,0,0,.25); backdrop-filter:blur(12px); }
 .toast.error { color:#fff; background:rgba(218,45,92,.92); }
 .hint-button { min-height:38px; padding:8px 17px; border:1px solid color-mix(in srgb,var(--cyan) 55%,transparent); border-radius:999px; color:var(--cyan); background:color-mix(in srgb,var(--cyan) 10%,var(--surface-soft)); font-size:14px; font-weight:900; cursor:pointer; box-shadow:0 4px 0 color-mix(in srgb,var(--bg-one) 78%,black); }
-.hint-button:disabled { opacity:.55; cursor:wait; }
+.hint-button:disabled { opacity:.55; cursor:not-allowed; }
 .hint-button:active:not(:disabled) { transform:translateY(3px); box-shadow:0 1px 0 color-mix(in srgb,var(--bg-one) 78%,black); }
 .hint-button[hidden],.hint-text[hidden] { display:none; }
 .hint-text { max-width:min(88vw,760px); margin:0; padding:10px 18px; border:1px solid var(--line-bright); border-radius:16px; color:var(--ink); background:var(--surface-soft); box-shadow:0 6px 20px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12); font-size:clamp(14px,1.6vw,17px); font-weight:700; line-height:1.4; overflow-wrap:anywhere; text-align:center; white-space:normal; }
@@ -201,9 +203,9 @@ kbd { padding:2px 6px; border:1px solid var(--line); border-radius:5px; backgrou
   .game-shell { padding-top:max(7px,env(safe-area-inset-top,0px)); padding-bottom:max(7px,env(safe-area-inset-bottom,0px)); }
   .topbar { min-height:46px; padding:4px 7px 7px 10px; border-radius:14px; } .brand-mark { width:34px; height:34px; } .brand strong { font-size:22px; }
   .brand small,.prompt,.keyboard-hint { display:none; } .icon-button { width:34px; height:34px; border-radius:9px; }
-  .play-area { position:relative; width:min(100%,980px); padding:9px 0 0; display:grid; grid-template-columns:minmax(220px,.82fr) minmax(320px,1.2fr); grid-template-areas:"stats stats" "board keyboard"; align-content:center; justify-content:center; align-items:center; gap:10px clamp(22px,5vw,68px); }
+  .play-area { position:relative; width:min(100%,980px); padding:9px 0 0; display:grid; grid-template-columns:minmax(220px,.82fr) minmax(320px,1.2fr); grid-template-areas:"stats stats" "assist assist" "board keyboard"; align-content:center; justify-content:center; align-items:center; gap:10px clamp(22px,5vw,68px); }
   .round-strip { grid-area:stats; width:min(100%,740px); justify-self:center; margin:0; padding:4px; }
-  .assist-line { position:absolute; z-index:3; top:50px; left:50%; width:max-content; min-height:27px; margin:0; transform:translateX(-50%); }
+  .assist-line { grid-area:assist; }
   .hint-text { max-width:min(72vw,680px); padding:8px 14px; font-size:14px; line-height:1.3; }
   .board { grid-area:board; width:min(52vh,290px); max-width:100%; margin:0 auto; padding:7px; gap:5px; } .board-row { gap:5px; }
   .keyboard { grid-area:keyboard; margin:0; padding:11px; gap:6px; } .key-row { gap:5px; } .key { height:clamp(33px,8.5vh,45px); border-radius:7px; }

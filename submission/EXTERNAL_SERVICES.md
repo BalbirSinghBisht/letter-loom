@@ -5,7 +5,7 @@
 | Domain | Purpose | Required for play |
 | --- | --- | --- |
 | `sdk.crazygames.com` | Official CrazyGames HTML5 SDK v3 | Required on CrazyGames |
-| `api.datamuse.com` | Select easy words, validate guesses, and retrieve definition hints | Preferred; safe answer fallbacks exist, but online validation needs the service |
+| `api.datamuse.com` | Select easy words, validate guesses, and retrieve word descriptions | Preferred; safe answer fallbacks exist, but online validation needs the service |
 | `fonts.googleapis.com` / `fonts.gstatic.com` | Outfit and Space Mono web fonts | No; system fonts remain usable if blocked |
 
 All requests use HTTPS. The game includes no third-party advertising, analytics package, tracking pixel, login, payment, or social integration.
