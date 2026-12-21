@@ -105,8 +105,17 @@
         </div>
 
         <div class="assist-line">
-          <p id="hint-text" class="hint-text" role="status" hidden></p>
-          <button id="hint-button" class="hint-button" type="button" disabled>💡 Hint</button>
+          <div class="clue-panel">
+            <span class="clue-label">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+              Definition
+            </span>
+            <p id="hint-text" class="hint-text" role="status" hidden></p>
+            <button id="hint-button" class="hint-button" type="button" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17v-1c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8v1zM10 21h4"/></svg>
+              Hint <span id="hint-count"></span>
+            </button>
+          </div>
           <div id="toast" class="toast" role="status" aria-live="polite"></div>
         </div>
         <div id="board" class="board" role="grid" aria-label="Guess board"></div>

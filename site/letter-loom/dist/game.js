@@ -357,7 +357,8 @@ function updateHints() {
   elements.hintText.textContent = state.hint;
   state.pattern = pattern;
   if (pattern) updateBoard();
-  elements.hintButton.textContent = `💡 Hint · ${remaining} left`;
+  elements.hintCount.textContent = `${remaining} left`;
+  elements.hintButton.setAttribute("aria-label", `Reveal a letter. ${remaining} hints left`);
   elements.hintButton.disabled = state.locked || next < 0;
 }
 
@@ -657,7 +658,7 @@ async function initializeSdk() {
 
 function cacheElements() {
   Object.assign(elements, {
-    board: document.querySelector("#board"), keyboard: document.querySelector("#keyboard"), toast: document.querySelector("#toast"), hintButton: document.querySelector("#hint-button"), hintText: document.querySelector("#hint-text"),
+    board: document.querySelector("#board"), keyboard: document.querySelector("#keyboard"), toast: document.querySelector("#toast"), hintButton: document.querySelector("#hint-button"), hintCount: document.querySelector("#hint-count"), hintText: document.querySelector("#hint-text"),
     round: document.querySelector("#round-number"), score: document.querySelector("#score"), streak: document.querySelector("#streak"), timer: document.querySelector("#timer"), attemptsLeft: document.querySelector("#attempts-left"), wordLength: document.querySelector("#word-length"), wordLengthCopy: document.querySelector("#word-length-copy"),
     soundButton: document.querySelector("#sound-button"), themeButton: document.querySelector("#theme-button"), themeColor: document.querySelector("#theme-color"), helpDialog: document.querySelector("#help-dialog"), statsDialog: document.querySelector("#stats-dialog"), resultDialog: document.querySelector("#result-dialog"),
     statPlayed: document.querySelector("#stat-played"), statWins: document.querySelector("#stat-wins"), statRate: document.querySelector("#stat-rate"), statBest: document.querySelector("#stat-best"), statScore: document.querySelector("#stat-score"),
