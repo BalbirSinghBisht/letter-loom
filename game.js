@@ -749,7 +749,6 @@ if (typeof document !== "undefined") {
   cacheElements();
   loadTheme();
   loadStats();
-  bindEvents();
   window.onPlatformPause?.(paused => {
     if (paused) {
       state.audioContext?.suspend();
@@ -767,7 +766,20 @@ if (typeof document !== "undefined") {
     }
   });
   const savedRound = loadRound();
-  if (savedRound) restoreRound(savedRound);
-  else newRound();
+  document.querySelector("#home-wins").textContent = state.stats.wins;
+  document.querySelector("#home-streak").textContent = state.stats.bestStreak;
+  document.querySelector("#home-score").textContent = state.stats.bestScore;
+  const start = document.querySelector("#start-game");
+  if (savedRound) start.textContent = "Continue game";
+  start.addEventListener("click", () => {
+    document.querySelector("#dashboard").hidden = true;
+    document.querySelector(".topbar").hidden = false;
+    const puzzle = document.querySelector(".play-area");
+    puzzle.hidden = false;
+    bindEvents();
+    if (savedRound) restoreRound(savedRound);
+    else newRound();
+    puzzle.focus({ preventScroll: true });
+  }, { once: true });
   initializeSdk();
 }

@@ -53,7 +53,18 @@
     <div class="energy-grid" aria-hidden="true"></div>
 
     <main class="game-shell" aria-label="Letter Loom word game">
-      <header class="topbar">
+      <section id="dashboard" class="dashboard" aria-labelledby="game-title">
+        <h1 id="game-title" aria-label="Letter Loom">Letter <span aria-hidden="true"><b>L</b><b>O</b><b>O</b><b>M</b></span></h1>
+        <p>Guess the hidden word in as many tries as it has letters.</p>
+        <dl>
+          <div><dt>Wins</dt><dd id="home-wins">0</dd></div>
+          <div><dt>Best streak</dt><dd id="home-streak">0</dd></div>
+          <div><dt>Best score</dt><dd id="home-score">0</dd></div>
+        </dl>
+        <button type="button" class="primary-button" id="start-game">Play game</button>
+      </section>
+
+      <header class="topbar" hidden>
         <h1 class="brand">
           <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
           <span>
@@ -83,7 +94,7 @@
         </div>
       </header>
 
-      <section class="play-area">
+      <section class="play-area" tabindex="-1" aria-label="Word puzzle" hidden>
         <div class="round-strip" aria-label="Current round details">
           <div><span>ROUND</span><strong id="round-number">1</strong></div>
           <div class="length-stat">

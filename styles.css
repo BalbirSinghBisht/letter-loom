@@ -46,6 +46,20 @@ button:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
 .energy-grid { position:fixed; inset:auto 0 0; height:34vh; pointer-events:none; opacity:.24; background:linear-gradient(105deg,transparent 25%,rgba(56,223,245,.6) 25.2%,transparent 25.5%),linear-gradient(72deg,transparent 64%,rgba(255,79,163,.5) 64.2%,transparent 64.5%); mask-image:linear-gradient(to top,#000,transparent); }
 
 .game-shell { position:relative; z-index:1; width:min(100%,1240px); min-height:100svh; margin:0 auto; padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); display:flex; flex-direction:column; }
+[hidden] { display:none !important; }
+.dashboard { width:min(100%,460px); margin:auto; padding:12px 0 32px; text-align:center; }
+.dashboard h1 { margin:0; font-size:clamp(36px,9vmin,64px); font-weight:900; letter-spacing:-.05em; line-height:1; }
+.dashboard h1 span { display:flex; justify-content:center; gap:.13em; margin:.25em 0 .48em; }
+.dashboard b { display:grid; place-items:center; width:1.32em; aspect-ratio:1; border-radius:.25em; background:var(--green); color:#101433; box-shadow:inset 0 3px #ffffff59,0 .1em #087a68; }
+.dashboard b:nth-child(2) { background:var(--gold); box-shadow:inset 0 3px #ffffff59,0 .1em #ad6419; }
+.dashboard b:nth-child(3) { background:var(--violet); color:white; box-shadow:inset 0 3px #ffffff59,0 .1em #5026b2; }
+.dashboard b:last-child { background:var(--pink); box-shadow:inset 0 3px #ffffff59,0 .1em #aa245c; }
+.dashboard p { margin:0 auto; max-width:32ch; color:var(--body-copy); line-height:1.45; }
+.dashboard dl { display:grid; grid-template-columns:repeat(3,1fr); margin:clamp(12px,4vh,26px) 0 4px; }
+.dashboard dl div + div { border-left:1px solid var(--line-bright); }
+.dashboard dt { color:var(--muted); font-weight:700; font-size:13px; }
+.dashboard dd { margin:4px 0 0; font-size:24px; font-weight:900; }
+.dashboard .primary-button { max-width:320px; }
 .topbar {
   min-height:64px; padding:8px 10px 10px 14px; display:flex; align-items:center; justify-content:space-between; gap:16px;
   border:1px solid var(--line); border-radius:20px; background:linear-gradient(135deg,color-mix(in srgb,var(--surface) 92%,var(--violet) 8%),var(--surface));

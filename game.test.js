@@ -78,7 +78,11 @@ test("public information pages and crawler files remain available", () => {
     assert.match(html, /href="privacy\.html"/);
     assert.match(html, /href="contact\.html"/);
   }
-  assert.equal(readFileSync("ads.txt", "utf8").trim(), "google.com, pub-4049662098933376, DIRECT, f08c47fec0942fa0");
+  assert.deepEqual(readFileSync("ads.txt", "utf8").split(/\r?\n/).filter(line => line && !line.startsWith("#")), [
+    "google.com, pub-4049662098933376, DIRECT, f08c47fec0942fa0",
+    "google.com, pub-5519830896693885, DIRECT, f08c47fec0942fa0",
+    "google.com, pub-4764333688337558, DIRECT, f08c47fec0942fa0",
+  ]);
   assert.match(readFileSync("robots.txt", "utf8"), /User-agent: \*\s+Allow: \//);
 });
 
@@ -120,4 +124,25 @@ test("portal pause leaves the SDK toolbar available and excludes paused time", a
   assert.equal(elements.main.inert, false);
   assert.equal(state.startedAt, 5100);
   assert.equal(state.pauseStartedAt, 0);
+});
+
+test("dashboard waits for Play before binding gameplay or starting a puzzle", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const source = readFileSync("game.js", "utf8").replace(/^export /gm, "");
+  const calls = [];
+  let start;
+  const button = { addEventListener(type, callback) { start = callback; } };
+  const puzzle = { hidden: true, focus() {} };
+  const document = { querySelector: selector => selector === "#start-game" ? button : selector === ".play-area" ? puzzle : {} };
+  const sandbox = { window: {}, document, calls };
+  runInNewContext(source.replace('if (typeof document !== "undefined")', `
+    cacheElements = loadTheme = initializeSdk = () => {};
+    bindEvents = () => calls.push("bind");
+    newRound = () => calls.push("play");
+    if (true)`), sandbox);
+  assert.deepEqual(calls, []);
+  assert.equal(puzzle.hidden, true);
+  start();
+  assert.deepEqual(calls, ["bind", "play"]);
+  assert.equal(puzzle.hidden, false);
 });
