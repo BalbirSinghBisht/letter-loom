@@ -421,7 +421,7 @@ function revealGuess(guess, result) {
 }
 
 function resumeAudio() {
-  if (state.audioContext?.state === "suspended") state.audioContext.resume();
+  if (!document.querySelector("main").inert && state.audioContext?.state === "suspended") state.audioContext.resume();
 }
 
 async function callSdk(method, ...args) {
@@ -544,7 +544,7 @@ async function submitGuess() {
 
 function handleKey(input) {
   resumeAudio();
-  if (state.locked || document.querySelector("dialog[open]")) return;
+  if (state.locked || document.querySelector("main").inert || document.querySelector("dialog[open]")) return;
   const key = input.toUpperCase();
   if (key === "ENTER") return submitGuess();
   if (key === "DELETE" || key === "BACKSPACE") {
@@ -700,7 +700,20 @@ function bindEvents() {
     state.round += 1;
     newRound();
   });
-  document.querySelector("#next-round").addEventListener("click", () => { state.round += 1; newRound(); });
+  document.querySelector("#next-round").addEventListener("click", async () => {
+    elements.resultDialog.close();
+    await window.betweenRounds?.(muted => {
+      if (muted) {
+        state.audioContext?.suspend();
+        clearInterval(state.timerId);
+      } else {
+        state.audioContext?.resume();
+        if (!state.locked) startTimer();
+      }
+    });
+    state.round += 1;
+    newRound();
+  });
   document.querySelector("#stats-new-round").addEventListener("click", abandonRound);
   document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => closeDialog(document.querySelector(`#${button.dataset.close}`))));
   [elements.helpDialog, elements.statsDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) closeDialog(dialog); }));
