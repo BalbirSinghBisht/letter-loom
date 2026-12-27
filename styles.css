@@ -59,6 +59,13 @@ button:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
 .dashboard dl div + div { border-left:1px solid var(--line-bright); }
 .dashboard dt { color:var(--muted); font-weight:700; font-size:13px; }
 .dashboard dd { margin:4px 0 0; font-size:24px; font-weight:900; }
+.dashboard label { display:block; margin:14px 0 5px; font-size:13px; font-weight:700; color:var(--muted); }
+#difficulty { display:block; width:100%; max-width:320px; margin:auto; padding:10px; border:1px solid var(--cyan); border-radius:12px; background:var(--surface-soft); color:var(--ink); font:inherit; font-weight:700; cursor:pointer; }
+@media (max-height:550px) {
+  .dashboard { padding:0 0 8px; }
+  .dashboard h1 { font-size:36px; }
+  .dashboard dl { margin-top:10px; }
+}
 .dashboard .primary-button { max-width:320px; }
 .topbar {
   min-height:64px; padding:8px 10px 10px 14px; display:flex; align-items:center; justify-content:space-between; gap:16px;

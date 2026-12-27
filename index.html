@@ -61,6 +61,12 @@
           <div><dt>Best streak</dt><dd id="home-streak">0</dd></div>
           <div><dt>Best score</dt><dd id="home-score">0</dd></div>
         </dl>
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty">
+          <option value="Easy">Easy · 3–4 letters · 20 min</option>
+          <option value="Medium" selected>Medium · 5 letters · 15 min</option>
+          <option value="Hard">Hard · 6–7 letters · 10 min</option>
+        </select>
         <button type="button" class="primary-button" id="start-game">Play game</button>
       </section>
 
@@ -100,16 +106,22 @@
           <div class="length-stat">
             <label for="word-length">LETTERS</label>
             <select id="word-length" aria-label="Choose word length">
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5" selected>5</option>
-              <option value="6">6</option>
-              <option value="7">7</option>
+              <optgroup label="Easy · 20 min">
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </optgroup>
+              <optgroup label="Medium · 15 min">
+                <option value="5" selected>5</option>
+              </optgroup>
+              <optgroup label="Hard · 10 min">
+                <option value="6">6</option>
+                <option value="7">7</option>
+              </optgroup>
             </select>
           </div>
           <div><span>SCORE</span><strong id="score">0</strong></div>
           <div><span>STREAK</span><strong id="streak">0</strong></div>
-          <div><span>TIME</span><strong id="timer">0:00</strong></div>
+          <div><span id="level">Medium</span><strong id="timer" role="timer" aria-label="Time left">0:00</strong></div>
         </div>
 
         <div class="prompt">
@@ -158,7 +170,7 @@
         <button class="modal-close" type="button" data-close="help-dialog" aria-label="Close instructions">×</button>
         <span class="eyebrow">QUICK GUIDE</span>
         <h2>How to play</h2>
-        <p>Choose a length from 3 to 7, then guess the hidden English word. The word length is also your turn limit: a three-letter game gives you three tries.</p>
+        <p>Each word gets a countdown. Easy gives you 20 minutes for 3–4 letters, Medium 15 for 5, and Hard 10 for 6–7. Changing the Letters menu starts a new word at its matching difficulty. The word length is also your turn limit: a three-letter game gives you three tries.</p>
 
         <div class="examples" aria-label="Feedback examples">
           <div class="example"><span class="mini-tile exact">L</span><p><strong>Woven in</strong><br />L is in the word and in the right spot.</p></div>
@@ -172,7 +184,7 @@
           <li>The description is always visible. <strong>Hint</strong> reveals one letter in place, prioritizing gold letters. You get one hint per two letters, rounded down. Green letters and hints fill the next row automatically. Type only the missing letters.</li>
           <li>Solve quickly and in fewer guesses to earn more points.</li>
           <li>A win grows your streak. A missed word resets it.</li>
-          <li>You can play unlimited rounds. Your active game and statistics are saved on this device.</li>
+          <li>You can play unlimited rounds. Your stats stay on this device. A saved word expires when its countdown ends, even if you close the tab.</li>
         </ul>
 
         <p class="word-source">Word data powered by Datamuse. An offline word is used if the service is unavailable.</p>

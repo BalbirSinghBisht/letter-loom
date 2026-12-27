@@ -81,7 +81,15 @@ export function letterHints(answer, guesses, revealed) {
   return { pattern: pattern.join("").toUpperCase(), remaining, next: remaining > 0 ? next : -1 };
 }
 
-export function normalizeSavedRound(saved) {
+const levels = [
+  { name: "Easy", lengths: [3, 4], seconds: 1200 },
+  { name: "Medium", lengths: [5], seconds: 900 },
+  { name: "Hard", lengths: [6, 7], seconds: 600 }
+];
+
+const levelFor = length => levels.find(level => level.lengths.includes(length));
+
+export function normalizeSavedRound(saved, now = Date.now()) {
   const wordLength = Number(saved?.wordLength);
   const answer = String(saved?.answer || "").toLowerCase();
   const guesses = saved?.guesses;
@@ -93,11 +101,13 @@ export function normalizeSavedRound(saved) {
   const revealed = saved.revealed ?? [];
   if (!Array.isArray(revealed) || revealed.length > hintLimit(wordLength) || new Set(revealed).size !== revealed.length ||
       !revealed.every(i => Number.isInteger(i) && i >= 0 && i < wordLength)) return null;
-  const numbers = [saved.round, saved.score, saved.streak, saved.seconds];
+  const seconds = Math.floor((now - saved.startedAt) / 1000);
+  if (!Number.isSafeInteger(saved.startedAt) || seconds >= levelFor(wordLength).seconds) return null;
+  const numbers = [saved.round, saved.score, saved.streak, seconds];
   if (!numbers.every((value) => Number.isInteger(value) && value >= 0) || saved.round < 1) return null;
   return {
     wordLength, answer, guesses: [...guesses], current,
-    round: saved.round, score: saved.score, streak: saved.streak, seconds: saved.seconds,
+    round: saved.round, score: saved.score, streak: saved.streak, startedAt: saved.startedAt, seconds,
     hint: saved.hint, revealed
   };
 }
@@ -190,7 +200,7 @@ function saveRound() {
   try {
     localStorage.setItem(ROUND_KEY, JSON.stringify({
       wordLength: state.wordLength, answer: state.answer, guesses: state.guesses, current: state.current,
-      round: state.round, score: state.score, streak: state.streak, seconds: state.seconds,
+      round: state.round, score: state.score, streak: state.streak, startedAt: state.startedAt,
       hint: state.hint, revealed: state.revealed
     }));
   } catch { /* Round persistence is optional when storage is blocked. */ }
@@ -333,7 +343,10 @@ function updateHeader() {
   elements.round.textContent = state.round;
   elements.score.textContent = state.score.toLocaleString();
   elements.streak.textContent = state.streak;
-  elements.timer.textContent = `${Math.floor(state.seconds / 60)}:${String(state.seconds % 60).padStart(2, "0")}`;
+  const level = levelFor(state.wordLength);
+  const left = level.seconds - state.seconds;
+  elements.timer.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  elements.level.textContent = level.name;
   elements.attemptsLeft.textContent = state.wordLength - state.guesses.length;
   elements.wordLength.value = state.wordLength;
   elements.wordLengthCopy.textContent = `${state.wordLength}-letter`;
@@ -362,12 +375,12 @@ function updateHints() {
   if (pattern) updateBoard();
   elements.hintCount.textContent = `${remaining} left`;
   elements.hintButton.setAttribute("aria-label", `Reveal a letter. ${remaining} hints left`);
-  elements.pauseButton.disabled = state.locked;
+  elements.wordLength.disabled = elements.pauseButton.disabled = state.locked;
   elements.hintButton.disabled = state.locked || next < 0;
 }
 
 function useHint() {
-  if (state.locked) return;
+  if (state.locked || !tick()) return;
   const { next } = letterHints(state.answer, state.guesses, state.revealed);
   if (next < 0) return;
   state.revealed.push(next);
@@ -444,7 +457,7 @@ function gameplayStop() {
 }
 
 function openDialog(dialog) {
-  if (dialog.open) return;
+  if (dialog.open || (dialog !== elements.resultDialog && (state.locked || !tick()))) return;
   // Native modal dialogs make GameMonetize’s verification toolbar inert.
   if (document.querySelector("script[data-game-id]")) {
     dialog.show();
@@ -459,13 +472,15 @@ function closeDialog(dialog) {
   elements.main.inert = false;
   dialog.close();
   if (!state.locked) {
-    if (state.pauseStartedAt) state.startedAt += Date.now() - state.pauseStartedAt;
-    state.pauseStartedAt = 0;
+    resumeTimer();
     gameplayStart();
   }
 }
 
-function finishRound(won) {
+function finishRound(won, timedOut = false) {
+  state.locked = true;
+  state.loadToken += 1;
+  elements.pauseButton.disabled = elements.hintButton.disabled = elements.wordLength.disabled = true;
   clearInterval(state.timerId);
   clearSavedRound();
   gameplayStop();
@@ -491,7 +506,7 @@ function finishRound(won) {
   } else {
     state.streak = 0;
     elements.resultEyebrow.textContent = "THREAD LOST";
-    elements.resultTitle.textContent = "So close!";
+    elements.resultTitle.textContent = timedOut ? "Time’s up!" : "So close!";
     elements.resultCopy.textContent = "A fresh word is ready when you are.";
     elements.resultBadge.textContent = "↻";
     playTone(210, .3);
@@ -509,6 +524,7 @@ function finishRound(won) {
 }
 
 async function submitGuess() {
+  const token = state.loadToken;
   const guess = fillRow(state.pattern, state.current);
   if (guess.includes("_")) {
     showToast(`Enter ${state.wordLength} letters`, true);
@@ -517,11 +533,13 @@ async function submitGuess() {
     return;
   }
   state.locked = true;
-  elements.pauseButton.disabled = elements.hintButton.disabled = true;
+  elements.wordLength.disabled = elements.pauseButton.disabled = elements.hintButton.disabled = true;
   showToast("Checking word…");
 
   try {
-    if (!await validateGuess(guess)) {
+    const valid = await validateGuess(guess);
+    if (token !== state.loadToken || !tick()) return;
+    if (!valid) {
       state.locked = false;
       updateHints();
       showToast("Not a recognized English word", true);
@@ -530,6 +548,7 @@ async function submitGuess() {
       return;
     }
   } catch (error) {
+    if (token !== state.loadToken || !tick()) return;
     console.warn("Unable to validate guess", error);
     state.locked = false;
     updateHints();
@@ -545,10 +564,13 @@ async function submitGuess() {
 
   const won = guess === state.answer;
   const lost = state.guesses.length === state.wordLength && !won;
-  if (won || lost) clearSavedRound();
-  else saveRound();
+  if (won || lost) {
+    clearInterval(state.timerId);
+    clearSavedRound();
+  } else saveRound();
   setTimeout(async () => {
     if (window.gamePaused) await window.gamePaused;
+    if (token !== state.loadToken) return;
     state.locked = won || lost;
     if (won || lost) finishRound(won);
     else updateHints();
@@ -557,7 +579,7 @@ async function submitGuess() {
 
 function handleKey(input) {
   resumeAudio();
-  if (state.locked || document.querySelector("main").inert || document.querySelector("dialog[open]")) return;
+  if (state.locked || document.querySelector("main").inert || document.querySelector("dialog[open]") || !tick()) return;
   const key = input.toUpperCase();
   if (key === "ENTER") return submitGuess();
   if (key === "DELETE" || key === "BACKSPACE") {
@@ -580,20 +602,36 @@ function handleKey(input) {
   }
 }
 
+function tick() {
+  const limit = levelFor(state.wordLength).seconds;
+  const elapsed = (state.pauseStartedAt || Date.now()) - state.startedAt;
+  const seconds = Math.max(0, Math.floor(elapsed / 1000));
+  if (seconds === state.seconds) return true;
+  state.seconds = Math.min(limit, seconds);
+  if (state.seconds === limit) {
+    finishRound(false, true);
+    return false;
+  }
+  updateHeader();
+  return true;
+}
+
 function startTimer() {
-  clearInterval(state.timerId);
-  state.startedAt = Date.now() - state.seconds * 1000;
-  state.timerId = setInterval(() => {
-    if (state.pauseStartedAt || window.gamePaused) return;
-    state.seconds = Math.floor((Date.now() - state.startedAt) / 1000);
-    updateHeader();
-    saveRound();
-  }, 1000);
+  state.startedAt ||= Date.now();
+  if (document.querySelector("dialog[open]")) state.pauseStartedAt = Date.now();
+  state.timerId = setInterval(tick, 1000);
+}
+
+function resumeTimer() {
+  if (!state.pauseStartedAt) return;
+  state.startedAt += Date.now() - state.pauseStartedAt;
+  state.pauseStartedAt = 0;
+  if (!state.locked) saveRound();
 }
 
 function restoreRound(saved) {
   Object.assign(state, saved, {
-    startedAt: 0, pauseStartedAt: 0, locked: false, keyStates: {}, wordPool: []
+    pauseStartedAt: 0, locked: false, keyStates: {}, wordPool: []
   });
   state.loadToken += 1;
   buildBoard();
@@ -606,7 +644,8 @@ function restoreRound(saved) {
   gameplayStart();
 }
 
-async function newRound() {
+async function newRound(lengths = levelFor(state.wordLength).lengths) {
+  state.wordLength = lengths[randomIndex(lengths.length)];
   const loadToken = ++state.loadToken;
   const wordLength = state.wordLength;
   clearInterval(state.timerId);
@@ -688,7 +727,7 @@ function cacheElements() {
   Object.assign(elements, {
     main: document.querySelector("main"), pauseButton: document.querySelector("#pause-button"), pauseDialog: document.querySelector("#pause-dialog"),
     board: document.querySelector("#board"), keyboard: document.querySelector("#keyboard"), toast: document.querySelector("#toast"), hintButton: document.querySelector("#hint-button"), hintCount: document.querySelector("#hint-count"), hintText: document.querySelector("#hint-text"),
-    round: document.querySelector("#round-number"), score: document.querySelector("#score"), streak: document.querySelector("#streak"), timer: document.querySelector("#timer"), attemptsLeft: document.querySelector("#attempts-left"), wordLength: document.querySelector("#word-length"), wordLengthCopy: document.querySelector("#word-length-copy"),
+    level: document.querySelector("#level"), round: document.querySelector("#round-number"), score: document.querySelector("#score"), streak: document.querySelector("#streak"), timer: document.querySelector("#timer"), attemptsLeft: document.querySelector("#attempts-left"), wordLength: document.querySelector("#word-length"), wordLengthCopy: document.querySelector("#word-length-copy"),
     soundButton: document.querySelector("#sound-button"), themeButton: document.querySelector("#theme-button"), themeColor: document.querySelector("#theme-color"), helpDialog: document.querySelector("#help-dialog"), statsDialog: document.querySelector("#stats-dialog"), resultDialog: document.querySelector("#result-dialog"),
     statPlayed: document.querySelector("#stat-played"), statWins: document.querySelector("#stat-wins"), statRate: document.querySelector("#stat-rate"), statBest: document.querySelector("#stat-best"), statScore: document.querySelector("#stat-score"),
     resultBadge: document.querySelector("#result-badge"), resultEyebrow: document.querySelector("#result-eyebrow"), resultTitle: document.querySelector("#result-title"), resultCopy: document.querySelector("#result-copy"), resultAnswer: document.querySelector("#result-answer"), resultPoints: document.querySelector("#result-points")
@@ -722,9 +761,8 @@ function bindEvents() {
   elements.themeButton.addEventListener("click", toggleTheme);
   elements.hintButton.addEventListener("click", useHint);
   elements.wordLength.addEventListener("change", () => {
-    state.wordLength = Number(elements.wordLength.value);
     state.round += 1;
-    newRound();
+    newRound([Number(elements.wordLength.value)]);
   });
   document.querySelector("#next-round").addEventListener("click", async () => {
     closeDialog(elements.resultDialog);
@@ -759,26 +797,34 @@ if (typeof document !== "undefined") {
         return;
       }
       resumeAudio();
-      if (state.pauseStartedAt) {
-        state.startedAt += Date.now() - state.pauseStartedAt;
-        state.pauseStartedAt = 0;
-      }
+      resumeTimer();
     }
   });
-  const savedRound = loadRound();
+  const saved = loadRound();
   document.querySelector("#home-wins").textContent = state.stats.wins;
   document.querySelector("#home-streak").textContent = state.stats.bestStreak;
   document.querySelector("#home-score").textContent = state.stats.bestScore;
+  const difficulty = document.querySelector("#difficulty");
   const start = document.querySelector("#start-game");
-  if (savedRound) start.textContent = "Continue game";
+  if (saved) difficulty.value = levelFor(saved.wordLength).name;
+  function refreshStart() {
+    const active = loadRound();
+    start.textContent = active && levelFor(active.wordLength).name === difficulty.value ? "Continue game" : "Play game";
+  }
+  difficulty.addEventListener("change", refreshStart);
+  refreshStart();
+  const expiry = saved && setTimeout(refreshStart, saved.startedAt + levelFor(saved.wordLength).seconds * 1000 - Date.now());
   start.addEventListener("click", () => {
+    clearTimeout(expiry);
+    const savedRound = loadRound();
+    const level = levels.find(item => item.name === difficulty.value);
     document.querySelector("#dashboard").hidden = true;
     document.querySelector(".topbar").hidden = false;
     const puzzle = document.querySelector(".play-area");
     puzzle.hidden = false;
     bindEvents();
-    if (savedRound) restoreRound(savedRound);
-    else newRound();
+    if (savedRound && levelFor(savedRound.wordLength) === level) restoreRound(savedRound);
+    else newRound(level.lengths);
     puzzle.focus({ preventScroll: true });
   }, { once: true });
   initializeSdk();

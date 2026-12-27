@@ -63,8 +63,15 @@ test("guess validation accepts meaningful words and rejects random letters", () 
 });
 
 test("saved active rounds are validated before restoration", () => {
-  const saved = { wordLength: 3, answer: "sun", guesses: ["cat"], current: "to", round: 4, score: 900, streak: 2, seconds: 37, hint: "Noun: A star.", revealed: [1] };
-  assert.deepEqual(normalizeSavedRound(saved), saved);
+  const saved = { startedAt: Date.now() - 37000, wordLength: 3, answer: "sun", guesses: ["cat"], current: "to", round: 4, score: 900, streak: 2, seconds: 37, hint: "Noun: A star.", revealed: [1] };
+  assert.deepEqual(normalizeSavedRound(saved, saved.startedAt + 37000), saved);
+  assert.equal(normalizeSavedRound({ ...saved, startedAt: undefined }), null);
+  for (const [answer, minutes] of [["sun",20], ["tree",20], ["crane",15], ["planet",10], ["rainbow",10]]) {
+    const round = { ...saved, answer, wordLength: answer.length, guesses: [] };
+    const end = saved.startedAt + minutes * 60000;
+    assert.equal(normalizeSavedRound(round, end - 1).seconds, minutes * 60 - 1);
+    assert.equal(normalizeSavedRound(round, end), null);
+  }
   assert.deepEqual(normalizeSavedRound({ ...saved, revealed: undefined, hintUsed: true }).revealed, []);
   for (const revealed of [[3], [-1], [0, 1], "a"]) assert.equal(normalizeSavedRound({ ...saved, revealed }), null);
   assert.equal(normalizeSavedRound({ ...saved, current: "toolong" }), null);
@@ -133,8 +140,8 @@ test("dashboard waits for Play before binding gameplay or starting a puzzle", as
   let start;
   const button = { addEventListener(type, callback) { start = callback; } };
   const puzzle = { hidden: true, focus() {} };
-  const document = { querySelector: selector => selector === "#start-game" ? button : selector === ".play-area" ? puzzle : {} };
-  const sandbox = { window: {}, document, calls };
+  const document = { querySelector: selector => selector === "#difficulty" ? { value: "Medium", addEventListener() {} } : selector === "#start-game" ? button : selector === ".play-area" ? puzzle : {} };
+  const sandbox = { window: {}, document, calls, clearTimeout };
   runInNewContext(source.replace('if (typeof document !== "undefined")', `
     cacheElements = loadTheme = initializeSdk = () => {};
     bindEvents = () => calls.push("bind");
