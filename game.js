@@ -410,7 +410,8 @@ function setKeyStatus(letter, status) {
 function revealGuess(guess, result) {
   const row = elements.board.children[state.guesses.length - 1];
   [...row.children].forEach((tile, index) => {
-    setTimeout(() => {
+    setTimeout(async () => {
+      if (window.gamePaused) await window.gamePaused;
       tile.classList.remove("filled");
       tile.classList.add("reveal", result[index]);
       tile.setAttribute("aria-label", `${guess[index]}, ${result[index]}`);
@@ -493,7 +494,10 @@ function finishRound(won) {
   saveStats();
   updateHeader();
   updateStats();
-  setTimeout(() => openDialog(elements.resultDialog), 900);
+  setTimeout(async () => {
+    if (window.gamePaused) await window.gamePaused;
+    openDialog(elements.resultDialog);
+  }, 900);
 }
 
 async function submitGuess() {
@@ -535,7 +539,8 @@ async function submitGuess() {
   const lost = state.guesses.length === state.wordLength && !won;
   if (won || lost) clearSavedRound();
   else saveRound();
-  setTimeout(() => {
+  setTimeout(async () => {
+    if (window.gamePaused) await window.gamePaused;
     state.locked = won || lost;
     if (won || lost) finishRound(won);
     else updateHints();
@@ -571,6 +576,7 @@ function startTimer() {
   clearInterval(state.timerId);
   state.startedAt = Date.now() - state.seconds * 1000;
   state.timerId = setInterval(() => {
+    if (state.pauseStartedAt || window.gamePaused) return;
     state.seconds = Math.floor((Date.now() - state.startedAt) / 1000);
     updateHeader();
     saveRound();
@@ -615,6 +621,7 @@ async function newRound() {
   updateHints();
   showToast("Choosing a fresh word…");
   const { entry, pool } = await chooseAnswer(wordLength);
+  if (window.gamePaused) await window.gamePaused;
   if (loadToken !== state.loadToken) return;
   state.answer = entry.word;
   state.hint = entry.hint;
@@ -702,15 +709,7 @@ function bindEvents() {
   });
   document.querySelector("#next-round").addEventListener("click", async () => {
     elements.resultDialog.close();
-    await window.betweenRounds?.(muted => {
-      if (muted) {
-        state.audioContext?.suspend();
-        clearInterval(state.timerId);
-      } else {
-        state.audioContext?.resume();
-        if (!state.locked) startTimer();
-      }
-    });
+    await window.betweenRounds?.();
     state.round += 1;
     newRound();
   });
@@ -724,6 +723,18 @@ if (typeof document !== "undefined") {
   loadTheme();
   loadStats();
   bindEvents();
+  window.onPlatformPause?.(paused => {
+    if (paused) {
+      state.audioContext?.suspend();
+      if (state.startedAt && !state.pauseStartedAt) state.pauseStartedAt = Date.now();
+    } else {
+      resumeAudio();
+      if (state.pauseStartedAt && !document.querySelector("dialog[open]")) {
+        state.startedAt += Date.now() - state.pauseStartedAt;
+        state.pauseStartedAt = 0;
+      }
+    }
+  });
   const savedRound = loadRound();
   if (savedRound) restoreRound(savedRound);
   else newRound();
