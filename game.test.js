@@ -98,3 +98,26 @@ test("fixed boxes keep their positions over partial or restored guesses", () => 
   assert.equal(fillRow("_RA_E", "cran"), "crane");
   assert.equal(fillRow("_____", "cl"), "cl___");
 });
+
+test("portal pause leaves the SDK toolbar available and excludes paused time", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const source = readFileSync("game.js", "utf8");
+  let now = 1000;
+  const sandbox = { window: {}, Date: { now: () => now } };
+  const { state, elements, openDialog, closeDialog } = runInNewContext(
+    source.replace(/^export /gm, "") + "\n({state, elements, openDialog, closeDialog})",
+    sandbox
+  );
+  elements.main = {};
+  state.locked = false;
+  state.startedAt = 100;
+  const dialog = { show() { this.open = true; }, close() { this.open = false; } };
+  sandbox.document = { querySelector: selector => selector === "script[data-game-id]" };
+  openDialog(dialog);
+  assert.equal(elements.main.inert, true);
+  now += 5000;
+  closeDialog(dialog);
+  assert.equal(elements.main.inert, false);
+  assert.equal(state.startedAt, 5100);
+  assert.equal(state.pauseStartedAt, 0);
+});

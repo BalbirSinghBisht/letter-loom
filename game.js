@@ -362,6 +362,7 @@ function updateHints() {
   if (pattern) updateBoard();
   elements.hintCount.textContent = `${remaining} left`;
   elements.hintButton.setAttribute("aria-label", `Reveal a letter. ${remaining} hints left`);
+  elements.pauseButton.disabled = state.locked;
   elements.hintButton.disabled = state.locked || next < 0;
 }
 
@@ -443,13 +444,20 @@ function gameplayStop() {
 }
 
 function openDialog(dialog) {
-  if (!dialog.open) dialog.showModal();
+  if (dialog.open) return;
+  // Native modal dialogs make GameMonetize’s verification toolbar inert.
+  if (document.querySelector("script[data-game-id]")) {
+    dialog.show();
+    elements.main.inert = true;
+  } else dialog.showModal();
   if (!state.locked && !state.pauseStartedAt) state.pauseStartedAt = Date.now();
   gameplayStop();
 }
 
 function closeDialog(dialog) {
-  if (dialog.open) dialog.close();
+  if (!dialog.open || window.gamePaused) return;
+  elements.main.inert = false;
+  dialog.close();
   if (!state.locked) {
     if (state.pauseStartedAt) state.startedAt += Date.now() - state.pauseStartedAt;
     state.pauseStartedAt = 0;
@@ -509,7 +517,7 @@ async function submitGuess() {
     return;
   }
   state.locked = true;
-  elements.hintButton.disabled = true;
+  elements.pauseButton.disabled = elements.hintButton.disabled = true;
   showToast("Checking word…");
 
   try {
@@ -604,6 +612,7 @@ async function newRound() {
   clearInterval(state.timerId);
   clearSavedRound();
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+  elements.main.inert = Boolean(window.gamePaused);
   state.answer = "";
   state.guesses = [];
   state.current = "";
@@ -677,6 +686,7 @@ async function initializeSdk() {
 
 function cacheElements() {
   Object.assign(elements, {
+    main: document.querySelector("main"), pauseButton: document.querySelector("#pause-button"), pauseDialog: document.querySelector("#pause-dialog"),
     board: document.querySelector("#board"), keyboard: document.querySelector("#keyboard"), toast: document.querySelector("#toast"), hintButton: document.querySelector("#hint-button"), hintCount: document.querySelector("#hint-count"), hintText: document.querySelector("#hint-text"),
     round: document.querySelector("#round-number"), score: document.querySelector("#score"), streak: document.querySelector("#streak"), timer: document.querySelector("#timer"), attemptsLeft: document.querySelector("#attempts-left"), wordLength: document.querySelector("#word-length"), wordLengthCopy: document.querySelector("#word-length-copy"),
     soundButton: document.querySelector("#sound-button"), themeButton: document.querySelector("#theme-button"), themeColor: document.querySelector("#theme-color"), helpDialog: document.querySelector("#help-dialog"), statsDialog: document.querySelector("#stats-dialog"), resultDialog: document.querySelector("#result-dialog"),
@@ -687,6 +697,14 @@ function cacheElements() {
 
 function bindEvents() {
   document.addEventListener("keydown", (event) => {
+    const dialog = document.querySelector("dialog[open]");
+    if (dialog) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (dialog !== elements.resultDialog) closeDialog(dialog);
+      }
+      return;
+    }
     if (event.target instanceof HTMLSelectElement || event.target instanceof HTMLAnchorElement) return;
     if (event.target === elements.hintButton && /^[a-z]$/i.test(event.key)) elements.hintButton.blur();
     if (event.key === "Enter" && event.target instanceof HTMLButtonElement && event.target.matches(":focus-visible")) return;
@@ -697,6 +715,7 @@ function bindEvents() {
     }
   });
   document.addEventListener("touchend", resumeAudio, { passive: true });
+  elements.pauseButton.addEventListener("click", () => openDialog(elements.pauseDialog));
   document.querySelector("#help-button").addEventListener("click", () => openDialog(elements.helpDialog));
   document.querySelector("#stats-button").addEventListener("click", () => { updateStats(); openDialog(elements.statsDialog); });
   elements.soundButton.addEventListener("click", toggleSound);
@@ -708,14 +727,22 @@ function bindEvents() {
     newRound();
   });
   document.querySelector("#next-round").addEventListener("click", async () => {
-    elements.resultDialog.close();
+    closeDialog(elements.resultDialog);
     await window.betweenRounds?.();
     state.round += 1;
     newRound();
   });
   document.querySelector("#stats-new-round").addEventListener("click", abandonRound);
   document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => closeDialog(document.querySelector(`#${button.dataset.close}`))));
-  [elements.helpDialog, elements.statsDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) closeDialog(dialog); }));
+  for (const dialog of [elements.pauseDialog, elements.helpDialog, elements.statsDialog, elements.resultDialog]) {
+    dialog.addEventListener("cancel", event => {
+      event.preventDefault();
+      if (dialog !== elements.resultDialog) closeDialog(dialog);
+    });
+    if (dialog !== elements.resultDialog) dialog.addEventListener("click", event => {
+      if (event.target === dialog) closeDialog(dialog);
+    });
+  }
 }
 
 if (typeof document !== "undefined") {
@@ -728,8 +755,12 @@ if (typeof document !== "undefined") {
       state.audioContext?.suspend();
       if (state.startedAt && !state.pauseStartedAt) state.pauseStartedAt = Date.now();
     } else {
+      if (document.querySelector("dialog[open]")) {
+        elements.main.inert = true;
+        return;
+      }
       resumeAudio();
-      if (state.pauseStartedAt && !document.querySelector("dialog[open]")) {
+      if (state.pauseStartedAt) {
         state.startedAt += Date.now() - state.pauseStartedAt;
         state.pauseStartedAt = 0;
       }

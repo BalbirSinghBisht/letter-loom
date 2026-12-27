@@ -63,6 +63,9 @@
         </h1>
 
         <div class="header-actions">
+          <button class="icon-button" id="pause-button" type="button" aria-label="Pause game" title="Pause game" aria-controls="pause-dialog" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+          </button>
           <button class="icon-button" id="stats-button" type="button" aria-label="View statistics" title="Statistics">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10h3v10H5Zm6 0V4h3v16h-3Zm6 0v-7h3v7h-3Z" /></svg>
           </button>
@@ -130,6 +133,14 @@
         <a href="about.html">About &amp; Guide</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a>
       </nav>
     </footer>
+
+    <dialog id="pause-dialog" class="modal" aria-labelledby="pause-title">
+      <div class="modal-card compact">
+        <button class="modal-close" type="button" data-close="pause-dialog" aria-label="Close pause menu">×</button>
+        <h2 id="pause-title">Game paused</h2>
+        <button class="primary-button" type="button" id="resume-button" data-close="pause-dialog" autofocus>▶ Resume game</button>
+      </div>
+    </dialog>
 
     <dialog id="help-dialog" class="modal">
       <div class="modal-card">
