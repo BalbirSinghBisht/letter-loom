@@ -79,7 +79,7 @@ test("saved active rounds are validated before restoration", () => {
 });
 
 test("public information pages and crawler files remain available", () => {
-  for (const page of ["index.html", "about.html", "privacy.html", "terms.html", "contact.html"]) {
+  for (const page of ["index.html", "about.html", "privacy.html", "terms.html", "contact.html", "arcade.html"]) {
     const html = readFileSync(page, "utf8");
     assert.match(html, /<title>[^<]+<\/title>/);
     assert.match(html, /href="privacy\.html"/);
@@ -91,6 +91,15 @@ test("public information pages and crawler files remain available", () => {
     "google.com, pub-4764333688337558, DIRECT, f08c47fec0942fa0",
   ]);
   assert.match(readFileSync("robots.txt", "utf8"), /User-agent: \*\s+Allow: \//);
+});
+
+test("GameMonetize games load only after selection and the arcade has no AdSense loader", () => {
+  const html = readFileSync("arcade.html", "utf8");
+  const script = readFileSync("arcade.js", "utf8");
+  assert.match(html, /<iframe[^>]+hidden>/);
+  assert.match(html, /name="robots" content="noindex,follow"/);
+  assert.doesNotMatch(html, /adsbygoogle\.js/);
+  assert.match(script, /frame\.src = `https:\/\/html5\.gamemonetize\.co\/\$\{game\.id\}\/`/);
 });
 
 test("hints prioritize misplaced letters and skip known positions", () => {

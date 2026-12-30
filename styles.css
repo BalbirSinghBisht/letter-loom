@@ -67,6 +67,7 @@ button:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
   .dashboard dl { margin-top:10px; }
 }
 .dashboard .primary-button { max-width:320px; }
+.welcome-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 0;padding:0;list-style:none;text-align:left}.welcome-steps li{display:grid;gap:4px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft)}.welcome-steps span{color:var(--cyan);font:700 10px/1 "Space Mono",monospace;letter-spacing:.08em}.welcome-steps strong{font-size:11px;line-height:1.25}.arcade-entry{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;color:var(--muted);font-size:12px;font-weight:750;text-decoration:none}.arcade-entry span:first-child{color:var(--gold)}.arcade-entry:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .topbar {
   min-height:64px; padding:8px 10px 10px 14px; display:flex; align-items:center; justify-content:space-between; gap:16px;
   border:1px solid var(--line); border-radius:20px; background:linear-gradient(135deg,color-mix(in srgb,var(--surface) 92%,var(--violet) 8%),var(--surface));
@@ -108,6 +109,7 @@ button:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
 
 .prompt { width:100%; min-height:32px; display:flex; align-items:center; justify-content:center; gap:10px; color:var(--prompt); font-size:13px; }
 .prompt p { margin:0; text-align:center; }
+.feedback-legend{grid-area:legend;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;padding-top:8px;border-top:1px solid var(--line)}.feedback-legend span{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;font-weight:750}.feedback-legend i{display:block;width:11px;height:11px;border-radius:3px}.feedback-legend .exact{background:var(--exact-bg)}.feedback-legend .present{background:var(--present-bg)}.feedback-legend .absent{background:var(--absent)}
 .mode-badge,.tries-badge { flex:0 0 auto; padding:4px 8px; border:1px solid var(--line); border-radius:999px; background:var(--surface-soft); font-size:9px; font-weight:900; letter-spacing:.08em; }
 .mode-badge { color:var(--cyan); }
 .mode-badge i { display:inline-block; width:6px; height:6px; margin-right:4px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
@@ -118,7 +120,7 @@ button:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
 .toast.visible { color:var(--ink); border-color:var(--line); background:var(--surface-hover); box-shadow:0 7px 20px rgba(0,0,0,.25); backdrop-filter:blur(12px); }
 .toast.error { color:#fff; background:rgba(218,45,92,.92); }
 .clue-panel {
-  width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"label action" "copy action";
+  width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"label action" "copy action" "legend legend";
   gap:5px 24px; align-items:center; padding:14px 18px; border:1px solid var(--line); border-radius:16px;
   background:linear-gradient(105deg,color-mix(in srgb,var(--violet) 9%,transparent),transparent 65%),var(--surface);
 }
@@ -228,7 +230,7 @@ kbd { padding:2px 6px; border:1px solid var(--line); border-radius:5px; backgrou
 }
 @media (max-width:420px) { .prompt p { display:none; } .prompt { justify-content:space-between; } }
 @media (max-width:599px) {
-  .clue-panel { grid-template-areas:"label action" "copy copy"; gap:6px; padding:8px 12px 12px; border-radius:14px; }
+  .clue-panel { grid-template-areas:"label action" "copy copy" "legend legend"; gap:6px; padding:8px 12px 12px; border-radius:14px; }
   .hint-text { font-size:15px; }
   .hint-button { padding:6px 9px; gap:4px; font-size:14px; }
   #hint-count { padding-left:7px; font-size:12px; }

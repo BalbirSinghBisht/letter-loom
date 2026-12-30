@@ -809,7 +809,7 @@ if (typeof document !== "undefined") {
   if (saved) difficulty.value = levelFor(saved.wordLength).name;
   function refreshStart() {
     const active = loadRound();
-    start.textContent = active && levelFor(active.wordLength).name === difficulty.value ? "Continue game" : "Play game";
+    start.textContent = active && levelFor(active.wordLength).name === difficulty.value ? "Continue game" : "Start a round";
   }
   difficulty.addEventListener("change", refreshStart);
   refreshStart();

@@ -55,19 +55,25 @@
     <main class="game-shell" aria-label="Letter Loom word game">
       <section id="dashboard" class="dashboard" aria-labelledby="game-title">
         <h1 id="game-title" aria-label="Letter Loom">Letter <span aria-hidden="true"><b>L</b><b>O</b><b>O</b><b>M</b></span></h1>
-        <p>Guess the hidden word in as many tries as it has letters.</p>
+        <p>Choose a word length, read its clue, and use tile colors to uncover the answer.</p>
         <dl>
           <div><dt>Wins</dt><dd id="home-wins">0</dd></div>
           <div><dt>Best streak</dt><dd id="home-streak">0</dd></div>
           <div><dt>Best score</dt><dd id="home-score">0</dd></div>
         </dl>
-        <label for="difficulty">Difficulty</label>
+        <label for="difficulty">Choose your word length</label>
         <select id="difficulty">
           <option value="Easy">Easy · 3–4 letters · 20 min</option>
           <option value="Medium" selected>Medium · 5 letters · 15 min</option>
           <option value="Hard">Hard · 6–7 letters · 10 min</option>
         </select>
-        <button type="button" class="primary-button" id="start-game">Play game</button>
+        <button type="button" class="primary-button" id="start-game">Start a round</button>
+        <ol class="welcome-steps" aria-label="How a round works">
+          <li><span>01</span><strong>Read the clue</strong></li>
+          <li><span>02</span><strong>Enter a word</strong></li>
+          <li><span>03</span><strong>Follow the colors</strong></li>
+        </ol>
+        <a class="arcade-entry" href="arcade.html"><span aria-hidden="true">✦</span> Take a break in the GameMonetize Arcade <span aria-hidden="true">→</span></a>
       </section>
 
       <header class="topbar" hidden>
@@ -130,6 +136,12 @@
           <span class="tries-badge"><strong id="attempts-left">5</strong> TRIES</span>
         </div>
 
+        <div class="feedback-legend" aria-label="Tile color guide">
+          <span><i class="mini-tile exact" aria-hidden="true">A</i><strong>Right spot</strong></span>
+          <span><i class="mini-tile present" aria-hidden="true">A</i><strong>Elsewhere</strong></span>
+          <span><i class="mini-tile absent" aria-hidden="true">A</i><strong>Not used</strong></span>
+        </div>
+
         <div class="assist-line">
           <div class="clue-panel">
             <span class="clue-label">
@@ -141,6 +153,11 @@
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17v-1c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8v1zM10 21h4"/></svg>
               Hint <span id="hint-count"></span>
             </button>
+            <div class="feedback-legend" aria-label="Tile color meanings">
+              <span><i class="exact" aria-hidden="true"></i>Right position</span>
+              <span><i class="present" aria-hidden="true"></i>In the word</span>
+              <span><i class="absent" aria-hidden="true"></i>Not in the word</span>
+            </div>
           </div>
           <div id="toast" class="toast" role="status" aria-live="polite"></div>
         </div>
@@ -169,7 +186,7 @@
 
     <footer class="site-footer">
       <nav aria-label="Website information">
-        <a href="#game-guide">Strategy notes</a><a href="about.html">About &amp; Guide</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a>
+        <a href="#game-guide">Strategy notes</a><a href="arcade.html">Arcade</a><a href="about.html">About &amp; Guide</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a>
       </nav>
     </footer>
 
