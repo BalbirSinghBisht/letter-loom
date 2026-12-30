@@ -149,11 +149,25 @@
 
         <p class="keyboard-hint"><kbd>Enter</kbd> submit <span>•</span> <kbd>Backspace</kbd> delete</p>
       </section>
+      <section id="game-guide" class="site-guide" aria-labelledby="guide-title">
+        <div class="guide-inner">
+          <p class="eyebrow">LETTER LOOM / FIELD NOTES</p>
+          <h2 id="guide-title">Turn letter colors into a plan</h2>
+          <p>Letter Loom gives you one guess per letter in the answer. The clue stays visible while you play, so use its meaning together with the board instead of spending rows on random words.</p>
+          <div class="guide-grid">
+            <article><span class="guide-number">01</span><h3>Keep the green letters fixed</h3><p>A green tile is correct in that exact position. Treat it as an anchor in every later guess.</p></article>
+            <article><span class="guide-number">02</span><h3>Move gold letters carefully</h3><p>A gold tile is in the answer but not in the guessed position. Test a new slot that is still open.</p></article>
+            <article><span class="guide-number">03</span><h3>Count repeated letters</h3><p>Exact matches are counted first. Other copies can match only the answer copies left over; an extra gray copy means the answer has no more of that letter.</p></article>
+          </div>
+          <div class="guide-example"><h3>A duplicate-letter example</h3><p>If the answer were <strong>LEVEL</strong> and the valid guess were <strong>LULLS</strong>, the first L is green, the second L is gold, and the third L is gray. The answer has two Ls, and one is already locked into the first position.</p></div>
+          <div class="guide-footer"><p><strong>Word data:</strong> clues and candidate answers come from Datamuse. A small built-in list keeps a round available when that service cannot be reached.</p><a href="about.html">Read the full rules, hint details, and FAQs <span aria-hidden="true">→</span></a></div>
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer">
       <nav aria-label="Website information">
-        <a href="about.html">About &amp; Guide</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a>
+        <a href="#game-guide">Strategy notes</a><a href="about.html">About &amp; Guide</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a>
       </nav>
     </footer>
 
