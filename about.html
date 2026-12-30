@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>About &amp; Game Guide | Letter Loom</title>
-  <meta name="description" content="Learn how to play Letter Loom, understand its letter feedback, and find strategy tips, features and common answers.">
+  <meta name="description" content="Use worked Letter Loom examples to read duplicate-letter feedback, plan guesses, understand hints, and calculate a solved round's score.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://letter-loom-eta.vercel.app/about.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Letter Loom">
   <meta property="og:title" content="About &amp; Game Guide | Letter Loom">
-  <meta property="og:description" content="Learn how to play Letter Loom, understand its letter feedback, and find strategy tips, features and common answers.">
+  <meta property="og:description" content="Use worked Letter Loom examples to read duplicate-letter feedback, plan guesses, understand hints, and calculate a solved round's score.">
   <meta property="og:url" content="https://letter-loom-eta.vercel.app/about.html">
   <meta property="og:image" content="https://letter-loom-eta.vercel.app/share.jpg">
   <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="Letter Loom with CRANE entered on the five-letter board">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="About &amp; Game Guide | Letter Loom">
-  <meta name="twitter:description" content="Learn how to play Letter Loom, understand its letter feedback, and find strategy tips, features and common answers.">
+  <meta name="twitter:description" content="Use worked Letter Loom examples to read duplicate-letter feedback, plan guesses, understand hints, and calculate a solved round's score.">
   <meta name="twitter:image" content="https://letter-loom-eta.vercel.app/share.jpg">
   <meta name="twitter:image:alt" content="Letter Loom with CRANE entered on the five-letter board">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4049662098933376" crossorigin="anonymous"></script>
@@ -44,6 +44,30 @@
       <li>Use Hint to place a gold letter or reveal another unknown position. Solve in fewer guesses and less time to earn more points and build a streak.</li>
     </ol>
 
+    <h2 id="feedback">How to read a difficult board</h2>
+    <p>Letter Loom grades a guess in two passes. It first reserves matching letters in the correct position as green. It then checks the remaining, unmatched answer letters against the other guessed letters. This order matters when a word contains the same letter more than once.</p>
+    <div class="notice"><strong>Worked example: LEVEL vs LULLS</strong><p>The answer has two Ls. In LULLS, the first L is green because it matches position one. One L remains in the answer, so the next L is gold because it exists in the answer but is in the wrong place. The third L is gray because the two answer copies have already been accounted for. U and S are gray because they are absent. A gray duplicate therefore means “no additional copy,” not always “this letter is nowhere in the answer.”</p></div>
+    <div class="notice"><strong>Worked example: CRANE vs CATER</strong><p>C is green. A, E, and R are gold because they are in CRANE but in different positions in CATER. T is gray because it is absent. Keep C fixed in the next guess, move each gold letter out of the slot where you tried it, and use the clue to decide which remaining arrangement is plausible.</p></div>
+
+    <h2>A practical solve routine</h2>
+    <ol class="steps">
+      <li><strong>Choose an information-rich opener.</strong> Use distinct letters, including common vowels and consonants. The goal is to test several letters at once, not to repeat a letter before you know it appears more than once.</li>
+      <li><strong>Write down constraints from the colors.</strong> Keep green letters in place. Move each gold letter to an untested position. Cross out gray letters, while checking whether a gray duplicate only rules out an extra copy.</li>
+      <li><strong>Use the definition as a filter.</strong> Treat the displayed part of speech and meaning as a clue. A noun clue, for example, should guide the candidate list differently from an action or descriptive clue.</li>
+      <li><strong>Spend guesses on useful tests.</strong> When several answers still fit, prefer a recognized word that tests uncertain letters or positions. Avoid changing a green letter or putting a gold letter back in a position already ruled out.</li>
+      <li><strong>Use a hint when it narrows the board.</strong> Hints reveal an unknown position and prefer a misplaced letter already identified by a guess. A hint does not use a row, but the available hint count is limited for each answer length.</li>
+    </ol>
+
+    <h2 id="scoring">Hints, timer, and points</h2>
+    <p>Each round allows as many guesses as there are letters in the answer. The hint limit is half the answer length rounded down: one hint for three letters, two for four or five, and three for six or seven. Hints never reduce the number of guesses available.</p>
+    <p>For a solved round, the base score starts at 700. Each guess after the first subtracts 90 points, elapsed time subtracts one point per second up to 180 seconds, and an existing streak adds 25 points per win up to ten streak steps. The result cannot fall below 100. For example, a solve in three guesses after 60 seconds with a two-win existing streak earns 510 points: 700 − 180 − 60 + 50. This makes efficient solves valuable without making a single slow round worth nothing.</p>
+    <div class="cards">
+      <article class="card"><h3>Easy · 3 or 4 letters</h3><p>Twenty minutes per round and fewer positions to track. Use it to practice the duplicate-letter rule and the on-screen keyboard.</p></article>
+      <article class="card"><h3>Medium · 5 letters</h3><p>Fifteen minutes per round. A good fit for testing a few different letters in an opener while keeping enough guesses for rearrangement.</p></article>
+      <article class="card"><h3>Hard · 6 or 7 letters</h3><p>Ten minutes per round and more letter positions to track. Use the clue and the board constraints together instead of relying on a single hunch.</p></article>
+      <article class="card"><h3>Progress stays in this browser</h3><p>Your active round, theme, score, and statistics are saved locally. They are not attached to a Letter Loom account, and clearing browser site data can remove them.</p></article>
+    </div>
+
     <h2>Game controls</h2>
     <p>Changing the Letters menu starts a fresh word at the corresponding difficulty. Type or tap the on-screen keys, press Enter to check a guess and use Backspace to correct it.</p>
 
@@ -54,15 +78,6 @@
       <article class="card"><h3>Meaningful validation</h3><p>Unrecognized letter combinations do not consume a turn; offline fallback words keep the game playable when the word service is unavailable.</p></article>
       <article class="card"><h3>Device-local progress</h3><p>Theme, statistics, and an active round are saved in your browser without requiring an account.</p></article>
     </div>
-
-    <h2>Tips for solving</h2>
-    <ul class="tips">
-      <li>Open with a word containing several common vowels and distinct consonants.</li>
-      <li>Use exact letters as anchors, but test present letters in genuinely new positions.</li>
-      <li>Remember that a dark duplicate does not always eliminate that letter; the answer may contain it fewer times.</li>
-      <li>Read the part of speech in the description. Knowing whether the answer is a noun, verb, or adjective narrows the search.</li>
-      <li>Change word length between rounds when you want a different pace rather than guessing randomly.</li>
-    </ul>
 
     <h2>Frequently asked questions</h2>
     <details><summary>Why was my guess rejected?</summary><p>The game accepts recognized words of the selected length and filters unsuitable entries. A rejected guess does not use a turn.</p></details>
