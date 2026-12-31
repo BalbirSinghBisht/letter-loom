@@ -330,7 +330,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
   text-transform: uppercase;
   color: var(--muted);
 }
-#difficulty {
+#difficulty, #word-theme {
   width: 100%;
   padding: 12px 14px;
   border: 2px solid var(--primary);

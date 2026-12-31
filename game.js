@@ -162,6 +162,7 @@ const state = {
   soundEnabled: true,
   platformMuted: false,
   theme: "dark",
+  wordTheme: "classic",
   keyStates: {},
   hint: "",
   revealed: [],
@@ -647,6 +648,37 @@ function restoreRound(saved) {
   gameplayStart();
 }
 
+const themedWords = {
+  animals: {
+    3: [{ word: "fox", hint: "Clever bushy-tailed wild canine" }, { word: "owl", hint: "Nocturnal bird with keen night vision" }, { word: "bee", hint: "Pollinating insect that makes honey" }],
+    4: [{ word: "wolf", hint: "Pack-hunting wild ancestor of dogs" }, { word: "frog", hint: "Amphibian famous for leaping and croaking" }, { word: "deer", hint: "Graceful forest mammal with antlers" }],
+    5: [{ word: "otter", hint: "Playful aquatic mammal that floats on its back" }, { word: "eagle", hint: "Soaring bird of prey with sharp talons" }, { word: "whale", hint: "Largest ocean mammal" }],
+    6: [{ word: "falcon", hint: "Fast-diving bird of prey" }, { word: "monkey", hint: "Agile tree-dwelling primate" }, { word: "turtle", hint: "Reptile protected by a hard shell" }],
+    7: [{ word: "dolphin", hint: "Intelligent ocean mammal that uses echolocation" }, { word: "penguin", hint: "Flightless tuxedo-patterned seabird" }, { word: "panther", hint: "Stealthy dark-coated big cat" }]
+  },
+  space: {
+    3: [{ word: "sun", hint: "The star at the center of our solar system" }, { word: "sky", hint: "The expanse of atmosphere above Earth" }, { word: "orb", hint: "A spherical celestial body" }],
+    4: [{ word: "moon", hint: "Earth's natural rocky satellite" }, { word: "star", hint: "Luminous sphere of plasma in space" }, { word: "mars", hint: "The fourth, red-tinted planet from the Sun" }],
+    5: [{ word: "orbit", hint: "Curved gravitational path around a star or planet" }, { word: "comet", hint: "Icy visitor that grows a glowing tail near the Sun" }, { word: "lunar", hint: "Relating to the Moon" }],
+    6: [{ word: "planet", hint: "Large world orbiting a star" }, { word: "rocket", hint: "Launch vehicle powered by thrust" }, { word: "nebula", hint: "Giant glowing cloud of cosmic dust and gas" }],
+    7: [{ word: "eclipse", hint: "Alignment where one celestial body shadows another" }, { word: "gravity", hint: "Force pulling mass together across space" }, { word: "horizon", hint: "Line where sky appears to meet ground" }]
+  },
+  food: {
+    3: [{ word: "tea", hint: "Warm brewed beverage made from steeped leaves" }, { word: "pie", hint: "Baked dish with a flaky pastry crust" }, { word: "oat", hint: "Nutritious grain used in porridge" }],
+    4: [{ word: "cake", hint: "Sweet frosted dessert for celebrations" }, { word: "mint", hint: "Cool aromatic herb used in teas and sweets" }, { word: "soup", hint: "Warm liquid dish simmered in a pot" }],
+    5: [{ word: "bread", hint: "Baked staple made from flour and yeast" }, { word: "apple", hint: "Crisp orchard fruit, red or green" }, { word: "spice", hint: "Aromatic seasoning from seeds or bark" }],
+    6: [{ word: "butter", hint: "Rich dairy spread churned from cream" }, { word: "cheese", hint: "Aged dairy food sliced or melted" }, { word: "pepper", hint: "Pungent spice or crisp garden vegetable" }],
+    7: [{ word: "pancake", hint: "Flat griddle breakfast cake topped with syrup" }, { word: "avocado", hint: "Creamy green fruit with a large central pit" }, { word: "popcorn", hint: "Heated corn kernels that puff into a movie snack" }]
+  },
+  tech: {
+    3: [{ word: "app", hint: "Software program built for a phone or computer" }, { word: "cpu", hint: "Central processor chip of a computer" }, { word: "bot", hint: "Automated software program" }],
+    4: [{ word: "code", hint: "Instructions written in a programming language" }, { word: "byte", hint: "Unit of digital data made of eight bits" }, { word: "chip", hint: "Tiny silicon circuit powering electronics" }],
+    5: [{ word: "pixel", hint: "Smallest single dot of color on a screen" }, { word: "cloud", hint: "Remote servers accessed over the internet" }, { word: "logic", hint: "Reasoning rules behind circuits and code" }],
+    6: [{ word: "server", hint: "Computer that delivers data to other devices" }, { word: "router", hint: "Device directing network traffic" }, { word: "script", hint: "Lightweight program automating tasks" }],
+    7: [{ word: "browser", hint: "Application used to explore websites" }, { word: "network", hint: "Interconnected group of computers" }, { word: "battery", hint: "Rechargeable power cell for portable devices" }]
+  }
+};
+
 async function newRound(lengths = levelFor(state.wordLength).lengths) {
   state.wordLength = lengths[randomIndex(lengths.length)];
   const loadToken = ++state.loadToken;
@@ -671,7 +703,14 @@ async function newRound(lengths = levelFor(state.wordLength).lengths) {
   updateHeader();
   updateHints();
   showToast("Choosing a fresh word…");
-  const { entry, pool } = await chooseAnswer(wordLength);
+  const themedPool = themedWords[state.wordTheme]?.[wordLength];
+  let entry, pool;
+  if (themedPool?.length) {
+    entry = themedPool[randomIndex(themedPool.length)];
+    pool = themedPool.map(item => item.word);
+  } else {
+    ({ entry, pool } = await chooseAnswer(wordLength));
+  }
   if (window.gamePaused) await window.gamePaused;
   if (loadToken !== state.loadToken) return;
   state.answer = entry.word;
@@ -869,6 +908,11 @@ if (typeof document !== "undefined") {
   document.querySelector("#home-wins").textContent = state.stats.wins;
   document.querySelector("#home-streak").textContent = state.stats.bestStreak;
   document.querySelector("#home-score").textContent = state.stats.bestScore;
+  const wordTheme = document.querySelector("#word-theme");
+  if (wordTheme) {
+    state.wordTheme = wordTheme.value || "classic";
+    wordTheme.addEventListener?.("change", () => { state.wordTheme = wordTheme.value; });
+  }
   const difficulty = document.querySelector("#difficulty");
   const start = document.querySelector("#start-game");
   if (saved) difficulty.value = levelFor(saved.wordLength).name;
