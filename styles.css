@@ -269,3 +269,48 @@ kbd { padding:2px 6px; border:1px solid var(--line); border-radius:5px; backgrou
 @media(max-width:360px){.topbar{gap:4px}.header-actions{gap:4px}.brand{gap:5px}.brand strong{font-size:17px}.brand small{display:none}}
 @media(max-width:410px){.brand-mark,.brand small{display:none}.header-actions{gap:4px}.brand strong{font-size:18px}}
 @media(max-width:350px){.header-actions{gap:2px}.icon-button{width:32px}.brand strong{font-size:16px}}
+
+/* Letter Loom: a quiet, tactile letterpress desk instead of a neon arcade skin. */
+:root {
+  --ink:#f5f0e5; --muted:#b1ad9f; --body-copy:#d0cabc;
+  --bg-one:#171a19; --bg-two:#25251f;
+  --surface:rgba(38,39,33,.96); --surface-soft:rgba(47,47,39,.96); --surface-hover:#45443a;
+  --line:rgba(224,215,190,.16); --line-bright:rgba(224,215,190,.3);
+  --cyan:#90b7a0; --violet:#697b70; --pink:#c28b62; --gold:#d5ad63; --green:#7eaa8b;
+  --accent-ink:#b9d5c0; --focus:#f0c56e;
+  --tile-bg:linear-gradient(145deg,#34352e,#292a25); --tile-border:rgba(226,218,196,.2); --tile-edge:#171815; --tile-filled:#d6bb7a;
+  --key-bg:linear-gradient(180deg,#55564b,#414238); --key-ink:#f6f0e2; --key-edge:#24251f; --kbd-bg:#45463b;
+  --modal-backdrop:rgba(8,9,8,.78); --shadow:0 26px 70px rgba(0,0,0,.4);
+}
+body { background:radial-gradient(ellipse at 50% -25%,#414238 0,transparent 60%),linear-gradient(145deg,var(--bg-one),var(--bg-two)); }
+body::before { background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(242,230,203,.018) 4px),radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.24)); mask-image:none; }
+.ambient,.energy-grid { display:none; }
+.dashboard,.topbar,.round-strip,.clue-panel,.board,.keyboard,.modal-card,.welcome-steps li { backdrop-filter:none; }
+.dashboard h1 { color:#e9dfc9; font-family:Georgia,"Times New Roman",serif; letter-spacing:-.07em; }
+.dashboard b { border-radius:8px; background:#6f8f76; box-shadow:inset 0 2px #ffffff38,0 4px 0 #38483c; }
+.dashboard b:nth-child(2) { background:#bd8f4e; box-shadow:inset 0 2px #ffffff38,0 4px 0 #634b2b; }
+.dashboard b:nth-child(3) { background:#65796c; box-shadow:inset 0 2px #ffffff38,0 4px 0 #39463d; }
+.dashboard b:last-child { background:#a87555; box-shadow:inset 0 2px #ffffff38,0 4px 0 #604331; }
+.topbar { border-color:var(--line); border-radius:12px; background:#22231e; box-shadow:0 5px 18px #0003; }
+.brand-mark { filter:saturate(.65); }
+.icon-button,.modal-close { border-radius:9px; background:#33342d; box-shadow:0 2px 0 #181914; }
+.round-strip,.clue-panel,.keyboard,.modal-card { border-radius:12px; background:linear-gradient(145deg,#303129,#252620); box-shadow:0 5px 0 #141510,0 15px 32px #0003; }
+.round-strip div::before { height:2px; box-shadow:none; }
+.prompt { border-radius:10px; }
+.board { border-radius:14px; background:linear-gradient(145deg,#292a24,#20211d); box-shadow:0 8px 0 #12130f,0 18px 38px #0005,inset 0 1px #ffffff12; }
+.tile { border-radius:6px; font-family:Georgia,"Times New Roman",serif; text-shadow:none; }
+.tile::after { display:none; }
+.tile.filled { box-shadow:0 4px 0 var(--tile-edge),inset 0 1px #ffffff20; }
+.tile.exact { border-color:#9bc39e; background:linear-gradient(145deg,#78a985,#52765b); box-shadow:0 4px 0 #344e3b; }
+.tile.present { border-color:#e0bd70; background:linear-gradient(145deg,#d9b45e,#a98038); box-shadow:0 4px 0 #644c27; }
+.tile.absent { border-color:#616159; background:linear-gradient(145deg,#66675f,#4e4f48); box-shadow:0 4px 0 #33342e; }
+.key { border-radius:6px; box-shadow:0 3px 0 var(--key-edge),inset 0 1px #ffffff20; }
+.key:hover { filter:brightness(1.08); }
+.key.exact { border-color:#9bc39e; background:#78a985; box-shadow:0 3px 0 #344e3b; }
+.key.present { border-color:#e0bd70; background:#d9b45e; box-shadow:0 3px 0 #644c27; }
+.key.absent { background:#66675f; box-shadow:0 3px 0 #33342e; }
+.primary-button,.hint-button { border-radius:8px; background:#d5ad63; color:#252117; box-shadow:0 4px 0 #806537; }
+.primary-button:hover:not(:disabled),.hint-button:hover:not(:disabled) { filter:brightness(1.06); }
+.welcome-steps li { border-radius:8px; }
+.guide-inner>.eyebrow,.guide-number { color:#b9d5c0; }
+@media (prefers-reduced-motion:reduce) { .tile,.key,.icon-button { transition:none; } }
