@@ -668,7 +668,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 }
 .board-row {
   display: grid;
-  grid-template-columns: repeat(var(--cols, 5), var(--tile-size, 48px));
+  grid-template-columns: repeat(var(--word-length, 5), var(--tile-size, 48px));
   gap: 6px;
 }
 .board-row.shake { animation: shake 0.35s ease; }
@@ -1014,7 +1014,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
   .hint-button { padding: 5px 10px; font-size: 12px; }
 
   .board-stage { padding: 8px 6px; gap: 8px; border-radius: 14px; }
-  .board { --tile-size: clamp(34px, 10.5vw, 44px); padding: 6px; gap: 4px; border-radius: 12px; }
+  .board { --tile-size: min(46px, calc((100vw - 84px) / var(--word-length, 5))); padding: 6px; gap: 4px; border-radius: 12px; }
   .board-row { gap: 4px; }
   .tile { font-size: 18px; border-radius: 8px; }
   .keyboard { gap: 5px; margin-top: 0; }
