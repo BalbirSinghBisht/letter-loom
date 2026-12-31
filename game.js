@@ -1158,6 +1158,7 @@ function bindEvents() {
   document.querySelector("#next-round").addEventListener("click", async () => {
     closeDialog(elements.resultDialog);
     await window.betweenRounds?.();
+    try { if (window.GamePix?.interstitialAd) await window.GamePix.interstitialAd(); } catch { /* Ad failure should not block next round. */ }
     state.round += 1;
     newRound();
   });
