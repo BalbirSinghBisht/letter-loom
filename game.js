@@ -1033,7 +1033,19 @@ function toggleSound() {
 }
 
 async function initializeSdk() {
-  window.GamePix?.loaded?.();
+  if (window.GamePix) {
+    window.GamePix.soundOff = () => {
+      state.platformMuted = true;
+      state.audioContext?.suspend();
+      syncSoundButtons();
+    };
+    window.GamePix.soundOn = () => {
+      state.platformMuted = false;
+      resumeAudio();
+      syncSoundButtons();
+    };
+    window.GamePix.loaded?.();
+  }
   if (!isCrazyGamesHost(location.hostname)) return;
   try {
     await new Promise((resolve, reject) => {
