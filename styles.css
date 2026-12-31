@@ -112,7 +112,7 @@ body {
 button, select { font: inherit; }
 button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-/* Animated floating letter tiles background */
+/* Animated rising & drifting letter tiles background */
 .ambient-tiles {
   position: fixed;
   inset: 0;
@@ -122,27 +122,38 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 }
 .ambient-tiles span {
   position: absolute;
-  width: 48px;
-  height: 48px;
+  bottom: -70px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
   border-radius: 10px;
   border: 1.5px solid var(--line);
   border-bottom: 4px solid var(--outline);
   background: var(--surface);
-  color: var(--muted);
+  color: var(--ink);
   font-weight: 800;
   font-size: 20px;
-  opacity: 0.22;
-  animation: tileDrift 11s ease-in-out infinite alternate;
+  opacity: 0;
+  animation: tileRise 18s linear infinite;
 }
-.ambient-tiles span:nth-child(1) { top: 12%; left: 4%; transform: rotate(-8deg); }
-.ambient-tiles span:nth-child(2) { top: 24%; right: 5%; background: var(--exact-bg); color: #fff; border-color: var(--exact-edge); opacity: 0.14; animation-delay: -2s; }
-.ambient-tiles span:nth-child(3) { bottom: 22%; left: 6%; background: var(--present-bg); color: #fff; border-color: var(--present-edge); opacity: 0.14; animation-delay: -4s; }
-.ambient-tiles span:nth-child(4) { bottom: 14%; right: 7%; transform: rotate(7deg); animation-delay: -6s; }
-.ambient-tiles span:nth-child(5) { top: 55%; left: 3%; transform: rotate(5deg); animation-delay: -8s; }
-.ambient-tiles span:nth-child(6) { top: 48%; right: 4%; transform: rotate(-6deg); animation-delay: -3s; }
-@keyframes tileDrift { 0% { transform: translateY(0) rotate(-4deg); } 100% { transform: translateY(-20px) rotate(5deg); } }
+.ambient-tiles span:nth-child(1) { left: 4%; animation-delay: 0s; animation-duration: 16s; }
+.ambient-tiles span:nth-child(2) { left: 13%; background: var(--exact-bg); color: #fff; border-color: var(--exact-edge); animation-delay: -3s; animation-duration: 20s; }
+.ambient-tiles span:nth-child(3) { left: 24%; background: var(--present-bg); color: #fff; border-color: var(--present-edge); animation-delay: -7s; animation-duration: 17s; }
+.ambient-tiles span:nth-child(4) { left: 38%; animation-delay: -11s; animation-duration: 22s; }
+.ambient-tiles span:nth-child(5) { left: 52%; background: var(--exact-bg); color: #fff; border-color: var(--exact-edge); animation-delay: -5s; animation-duration: 19s; }
+.ambient-tiles span:nth-child(6) { left: 66%; animation-delay: -9s; animation-duration: 16s; }
+.ambient-tiles span:nth-child(7) { left: 76%; background: var(--present-bg); color: #fff; border-color: var(--present-edge); animation-delay: -2s; animation-duration: 21s; }
+.ambient-tiles span:nth-child(8) { left: 86%; animation-delay: -13s; animation-duration: 18s; }
+.ambient-tiles span:nth-child(9) { left: 93%; background: var(--exact-bg); color: #fff; border-color: var(--exact-edge); animation-delay: -6s; animation-duration: 15s; }
+.ambient-tiles span:nth-child(10) { left: 44%; animation-delay: -15s; animation-duration: 20s; }
+@keyframes tileRise {
+  0% { transform: translateY(0) translateX(0) rotate(-10deg); opacity: 0; }
+  12% { opacity: 0.32; }
+  50% { transform: translateY(-52vh) translateX(18px) rotate(8deg); opacity: 0.32; }
+  88% { opacity: 0.28; }
+  100% { transform: translateY(-108vh) translateX(-14px) rotate(-6deg); opacity: 0; }
+}
 
 .game-shell {
   position: relative;
