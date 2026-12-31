@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fillRow, hintLimit, letterHints, calculatePoints, formatHint, isCrazyGamesHost, isMeaningfulWord, normalizeSavedRound, parseWordResults, reachedCelebrationMilestone, scoreGuess } from "./game.js";
+import { buildShareText, fillRow, getAchievements, getDailyChallenge, hintLimit, letterHints, calculatePoints, formatHint, isCrazyGamesHost, isMeaningfulWord, normalizeSavedRound, parseWordResults, reachedCelebrationMilestone, scoreGuess } from "./game.js";
 
 test("scores exact, present, and absent letters", () => {
   assert.deepEqual(scoreGuess("crane", "candy"), ["exact", "absent", "present", "present", "absent"]);
@@ -66,7 +66,7 @@ test("saved active rounds are validated before restoration", () => {
   const saved = { startedAt: Date.now() - 37000, wordLength: 3, answer: "sun", guesses: ["cat"], current: "to", round: 4, score: 900, streak: 2, seconds: 37, hint: "Noun: A star.", revealed: [1] };
   assert.deepEqual(normalizeSavedRound(saved, saved.startedAt + 37000), saved);
   assert.equal(normalizeSavedRound({ ...saved, startedAt: undefined }), null);
-  for (const [answer, minutes] of [["sun",20], ["tree",20], ["crane",15], ["planet",10], ["rainbow",10]]) {
+  for (const [answer, minutes] of [["sun",5], ["tree",5], ["crane",4], ["planet",3], ["rainbow",3]]) {
     const round = { ...saved, answer, wordLength: answer.length, guesses: [] };
     const end = saved.startedAt + minutes * 60000;
     assert.equal(normalizeSavedRound(round, end - 1).seconds, minutes * 60 - 1);
@@ -150,4 +150,22 @@ test("dashboard waits for Play before binding gameplay or starting a puzzle", as
   start();
   assert.deepEqual(calls, ["bind", "play"]);
   assert.equal(puzzle.hidden, false);
+});
+
+test("daily challenge is deterministic for a given date", () => {
+  const d1 = getDailyChallenge(new Date("2026-12-31T10:00:00"));
+  const d2 = getDailyChallenge(new Date("2026-12-31T22:00:00"));
+  const d3 = getDailyChallenge(new Date("2027-01-01T10:00:00"));
+  assert.equal(d1.dateKey, "2026-12-31");
+  assert.equal(d1.entry.word, d2.entry.word);
+  assert.equal(d1.entry.word.length, 5);
+  assert.notEqual(d1.entry.word, d3.entry.word);
+});
+
+test("achievements and share text reflect player progress", () => {
+  const earned = getAchievements({ wins: 2, bestStreak: 5, fastestSolve: 24, bestScore: 1100, bestDailyStreak: 1 });
+  assert.equal(earned.every(a => a.earned), true);
+  const share = buildShareText({ mode: "daily", dateKey: "2026-12-31", guesses: ["cater", "crane"], answer: "crane", won: true, seconds: 24, score: 610 });
+  assert.match(share, /Letter Loom Daily \(2026-12-31\) · 2\/5 · 24s · 610 pts/);
+  assert.match(share, /🟩🟩🟩🟩🟩/);
 });

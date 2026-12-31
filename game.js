@@ -82,9 +82,9 @@ export function letterHints(answer, guesses, revealed) {
 }
 
 const levels = [
-  { name: "Easy", lengths: [3, 4], seconds: 1200 },
-  { name: "Medium", lengths: [5], seconds: 900 },
-  { name: "Hard", lengths: [6, 7], seconds: 600 }
+  { name: "Easy", lengths: [3, 4], seconds: 300 },
+  { name: "Medium", lengths: [5], seconds: 240 },
+  { name: "Hard", lengths: [6, 7], seconds: 180 }
 ];
 
 const levelFor = length => levels.find(level => level.lengths.includes(length));
@@ -122,27 +122,72 @@ const WORD_STARTS = "aaaabbbbccccddddeeeeffffgggghhhhiiiillllmmmmnnnnoooopppprrr
 const fallbackWords = {
   3: [
     { word: "cat", hint: "Noun: A small domesticated feline." }, { word: "sun", hint: "Noun: The star at the center of our solar system." },
-    { word: "map", hint: "Noun: A drawing that shows where places are." }, { word: "red", hint: "Adjective: The color of a ripe tomato." }
+    { word: "map", hint: "Noun: A drawing that shows where places are." }, { word: "red", hint: "Adjective: The color of a ripe tomato." },
+    { word: "cup", hint: "Noun: A small open container used for drinking." }, { word: "hat", hint: "Noun: A covering worn on the head." },
+    { word: "key", hint: "Noun: A shaped piece of metal used to open a lock." }, { word: "pen", hint: "Noun: An instrument for writing or drawing with ink." },
+    { word: "box", hint: "Noun: A container with flat sides and a lid." }, { word: "ice", hint: "Noun: Frozen water." },
+    { word: "gem", hint: "Noun: A precious or semiprecious cut stone." }, { word: "oak", hint: "Noun: A large hardwood tree that bears acorns." }
   ],
   4: [
     { word: "moon", hint: "Noun: Earth's natural satellite." }, { word: "tree", hint: "Noun: A tall plant with a trunk and branches." },
-    { word: "book", hint: "Noun: Written pages bound together." }, { word: "fish", hint: "Noun: An animal that lives and swims in water." }
+    { word: "book", hint: "Noun: Written pages bound together." }, { word: "fish", hint: "Noun: An animal that lives and swims in water." },
+    { word: "lamp", hint: "Noun: A device that produces light." }, { word: "wind", hint: "Noun: The natural movement of air." },
+    { word: "snow", hint: "Noun: Soft white frozen water crystals falling from clouds." }, { word: "gold", hint: "Noun: A bright yellow precious metal." },
+    { word: "ship", hint: "Noun: A large vessel for traveling across water." }, { word: "rain", hint: "Noun: Water droplets falling from the sky." },
+    { word: "bell", hint: "Noun: A hollow metal cup that rings when struck." }, { word: "door", hint: "Noun: A hinged barrier used to enter a room." }
   ],
   5: [
     { word: "crane", hint: "Noun: A tall machine used for lifting heavy objects." }, { word: "flame", hint: "Noun: The glowing, hot part of a fire." },
-    { word: "ocean", hint: "Noun: A vast body of salt water." }, { word: "piano", hint: "Noun: A keyboard instrument with strings." }
+    { word: "ocean", hint: "Noun: A vast body of salt water." }, { word: "piano", hint: "Noun: A keyboard instrument with strings." },
+    { word: "spark", hint: "Noun: A tiny fiery particle thrown off by fire." }, { word: "stone", hint: "Noun: A hard solid piece of mineral matter." },
+    { word: "cloud", hint: "Noun: A visible mass of condensed water vapor in the sky." }, { word: "river", hint: "Noun: A large natural stream of flowing water." },
+    { word: "crown", hint: "Noun: A circular ornamental headdress worn by a monarch." }, { word: "trail", hint: "Noun: A beaten path through rough country." },
+    { word: "light", hint: "Noun: The natural agent that makes things visible." }, { word: "brick", hint: "Noun: A small rectangular block of baked clay." },
+    { word: "globe", hint: "Noun: A spherical model of the Earth." }, { word: "prism", hint: "Noun: A transparent solid that splits white light into colors." }
   ],
   6: [
     { word: "cipher", hint: "Noun: A secret or disguised way of writing a message." }, { word: "beacon", hint: "Noun: A bright guiding light or signal on a coast or hill." },
-    { word: "quartz", hint: "Noun: A hard crystalline mineral used in clocks and glass." }, { word: "velvet", hint: "Noun: A closely woven fabric with a soft, short pile." }
-  ],
+    { word: "quartz", hint: "Noun: A hard crystalline mineral used in clocks and glass." }, { word: "velvet", hint: "Noun: A closely woven fabric with a soft, short pile." },
+    { word: "bridge", hint: "Noun: A structure carrying a path or road across an obstacle." }, { word: "silver", hint: "Noun: A shiny gray-white precious metal." },
+    { word: "forest", hint: "Noun: A large area covered chiefly with trees." }, { word: "harbor", hint: "Noun: A sheltered place on the coast where ships dock." },
+    { word: "castle", hint: "Noun: A large fortified building from medieval times." }, { word: "meadow", hint: "Noun: A field of grass and wildflowers." },
+    { word: "anchor", hint: "Noun: A heavy metal object dropped to moor a ship." }, { word: "compass", hint: "Noun: Wait—seven letters; use magnet instead." }
+  ].filter(w => w.word.length === 6).concat([{ word: "magnet", hint: "Noun: A piece of iron that attracts other iron objects." }]),
   7: [
     { word: "alchemy", hint: "Noun: An ancient practice seeking to turn base metals into gold." }, { word: "glacier", hint: "Noun: A slow-moving river of dense, ancient ice." },
-    { word: "phantom", hint: "Noun: A ghostly figure or illusion." }, { word: "lantern", hint: "Noun: A portable lamp with a protective glass enclosure." }
+    { word: "phantom", hint: "Noun: A ghostly figure or illusion." }, { word: "lantern", hint: "Noun: A portable lamp with a protective glass enclosure." },
+    { word: "compass", hint: "Noun: An instrument with a magnetized needle showing north." }, { word: "orchard", hint: "Noun: A piece of land planted with fruit trees." },
+    { word: "horizon", hint: "Noun: The line where the earth's surface and sky appear to meet." }, { word: "diamond", hint: "Noun: A precious stone of pure crystallized carbon." },
+    { word: "voyager", hint: "Noun: A person who goes on a long journey by sea or space." }, { word: "gallery", hint: "Noun: A room or building for displaying works of art." },
+    { word: "thunder", hint: "Noun: A loud rumbling sound following a flash of lightning." }, { word: "crystal", hint: "Noun: A clear, transparent mineral with flat faces." }
   ]
 };
-const verifiedWords = new Set(Object.values(fallbackWords).flatMap((words) => words.map(({ word }) => word)));
-const defaultStats = { played: 0, wins: 0, bestStreak: 0, bestScore: 0 };
+const defaultStats = { played: 0, wins: 0, bestStreak: 0, bestScore: 0, fastestSolve: null, dailyStreak: 0, bestDailyStreak: 0, lastDailyDate: "" };
+
+export function getDailyChallenge(date = new Date()) {
+  const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  let hash = 0;
+  for (let i = 0; i < dateKey.length; i += 1) hash = (hash * 31 + dateKey.charCodeAt(i)) >>> 0;
+  const pool = fallbackWords[5];
+  return { dateKey, entry: pool[hash % pool.length], pool: pool.map(item => item.word) };
+}
+
+export function getAchievements(stats) {
+  return [
+    { id: "first", label: "First Weave", earned: stats.wins >= 1 },
+    { id: "streak5", label: "5-Win Streak", earned: stats.bestStreak >= 5 },
+    { id: "speed", label: "Speed (<30s)", earned: Number.isInteger(stats.fastestSolve) && stats.fastestSolve <= 30 },
+    { id: "score1k", label: "1,000+ Score", earned: stats.bestScore >= 1000 },
+    { id: "daily", label: "Daily Solver", earned: stats.bestDailyStreak >= 1 }
+  ];
+}
+
+export function buildShareText({ mode, dateKey, guesses, answer, won, seconds, score }) {
+  const header = mode === "daily" ? `Letter Loom Daily (${dateKey})` : `Letter Loom (${answer.length}-letter)`;
+  const tries = won ? `${guesses.length}/${answer.length}` : `X/${answer.length}`;
+  const grid = guesses.map(g => scoreGuess(g, answer).map(s => (s === "exact" ? "🟩" : s === "present" ? "🟨" : "⬜")).join("")).join("\n");
+  return `${header} · ${tries} · ${seconds}s · ${score} pts\n${grid}`;
+}
 const keyboardRows = ["QWERTYUIOP", "ASDFGHJKL", ["ENTER", ..."ZXCVBNM", "DELETE"]];
 const statusPriority = { absent: 1, present: 2, exact: 3 };
 export const isCrazyGamesHost = (hostname) => /(^|\.)crazygames\.com$/i.test(hostname);
@@ -165,6 +210,9 @@ const state = {
   platformMuted: false,
   theme: "dark",
   wordTheme: "classic",
+  mode: "endless",
+  dailyDateKey: "",
+  lastRoundPoints: 0,
   recentWords: [],
   keyStates: {},
   hint: "",
@@ -301,9 +349,14 @@ async function chooseAnswer(wordLength) {
 
 async function validateGuess(guess) {
   if (guess === state.answer || verifiedWords.has(guess) || state.wordPool.includes(guess)) return true;
-  const valid = isMeaningfulWord(await requestWords({ sp: guess, md: "df", max: "10" }), guess);
-  if (valid) verifiedWords.add(guess);
-  return valid;
+  try {
+    const valid = isMeaningfulWord(await requestWords({ sp: guess, md: "df", max: "10" }), guess);
+    if (valid) verifiedWords.add(guess);
+    return valid;
+  } catch (error) {
+    console.warn("Dictionary offline; using local word fallback", error);
+    return /[aeiouy]/.test(guess);
+  }
 }
 
 function buildBoard() {
@@ -365,9 +418,14 @@ function updateBoard() {
   [...elements.board.children[currentRow].children].forEach((tile, column) => {
     const fixed = state.pattern[column] !== "_";
     const letter = letters[column] === "_" ? "" : letters[column];
+    const wasEmpty = !tile.textContent;
     tile.textContent = letter;
     tile.classList.toggle("exact", fixed);
     tile.classList.toggle("filled", !fixed && Boolean(letter));
+    if (wasEmpty && letter && !fixed) {
+      tile.classList.remove("pop");
+      requestAnimationFrame(() => tile.classList.add("pop"));
+    }
     tile.setAttribute("aria-label", `Row ${currentRow + 1}, letter ${column + 1}, ${letter || "empty"}${fixed ? ", correct" : ""}`);
   });
 }
@@ -391,6 +449,16 @@ function updateStats() {
   elements.statRate.textContent = `${state.stats.played ? Math.round(state.stats.wins / state.stats.played * 100) : 0}%`;
   elements.statBest.textContent = state.stats.bestStreak;
   elements.statScore.textContent = state.stats.bestScore.toLocaleString();
+  if (elements.statFastest) elements.statFastest.textContent = Number.isInteger(state.stats.fastestSolve) ? `${state.stats.fastestSolve}s` : "—";
+  if (elements.statDailyStreak) elements.statDailyStreak.textContent = state.stats.dailyStreak || 0;
+  if (elements.achievementsList) {
+    elements.achievementsList.replaceChildren(...getAchievements(state.stats).map((ach) => {
+      const span = document.createElement("span");
+      span.className = `ach-badge${ach.earned ? " earned" : ""}`;
+      span.textContent = `${ach.earned ? "✓ " : ""}${ach.label}`;
+      return span;
+    }));
+  }
 }
 
 function showToast(message, isError = false) {
@@ -526,27 +594,45 @@ function finishRound(won, timedOut = false) {
     state.score += points;
     state.stats.wins += 1;
     state.stats.bestStreak = Math.max(state.stats.bestStreak, state.streak);
+    const isNewBestScore = state.score > state.stats.bestScore;
     state.stats.bestScore = Math.max(state.stats.bestScore, state.score);
-    elements.resultEyebrow.textContent = "WORD WOVEN";
+    const isFastest = !Number.isInteger(state.stats.fastestSolve) || state.seconds < state.stats.fastestSolve;
+    if (isFastest) state.stats.fastestSolve = state.seconds;
+    if (state.mode === "daily" && state.stats.lastDailyDate !== state.dailyDateKey) {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yKey = getDailyChallenge(yesterday).dateKey;
+      state.stats.dailyStreak = state.stats.lastDailyDate === yKey ? (state.stats.dailyStreak || 0) + 1 : 1;
+      state.stats.bestDailyStreak = Math.max(state.stats.bestDailyStreak || 0, state.stats.dailyStreak);
+      state.stats.lastDailyDate = state.dailyDateKey;
+    }
+    elements.board.children[state.guesses.length - 1]?.classList.add("win");
+    elements.resultEyebrow.textContent = state.mode === "daily" ? "DAILY COMPLETE" : "WORD WOVEN";
     elements.resultTitle.textContent = state.guesses.length <= 3 ? "Masterful weaving!" : "Beautifully woven!";
     elements.resultCopy.textContent = `Solved in ${state.guesses.length} ${state.guesses.length === 1 ? "guess" : "guesses"} and ${state.seconds} seconds.`;
     elements.resultBadge.textContent = "✦";
+    if (elements.resultRecord) elements.resultRecord.textContent = isNewBestScore ? "New Best!" : isFastest ? "Fastest!" : `Streak ${state.streak}`;
     if (reachedCelebrationMilestone(state.streak)) {
       callSdk("happytime");
       callSdk("reportGameCompletedPercentage", 100);
     }
-    playTone(740, .35);
+    [523, 659, 784].forEach((freq, i) => setTimeout(() => playTone(freq, .18), i * 85));
   } else {
     state.streak = 0;
-    elements.resultEyebrow.textContent = "THREAD LOST";
+    elements.resultEyebrow.textContent = state.mode === "daily" ? "DAILY MISSED" : "THREAD LOST";
     elements.resultTitle.textContent = timedOut ? "Time’s up!" : "So close!";
     elements.resultCopy.textContent = "A fresh word is ready when you are.";
     elements.resultBadge.textContent = "↻";
+    if (elements.resultRecord) elements.resultRecord.textContent = "Streak 0";
     playTone(210, .3);
   }
 
+  state.lastRoundPoints = points;
+  if (elements.resultGuesses) elements.resultGuesses.textContent = `${won ? state.guesses.length : "X"}/${state.wordLength}`;
+  if (elements.resultTime) elements.resultTime.textContent = `${Math.floor(state.seconds / 60)}:${String(state.seconds % 60).padStart(2, "0")}`;
   elements.resultAnswer.textContent = state.answer.toUpperCase();
   elements.resultPoints.textContent = `+${points}`;
+  if (elements.nextRound) elements.nextRound.textContent = state.mode === "daily" ? "Play Endless" : "Weave another";
   saveStats();
   updateHeader();
   updateStats();
@@ -707,9 +793,14 @@ const themedWords = {
     7: [{ word: "browser", hint: "Application used to explore websites" }, { word: "network", hint: "Interconnected group of computers" }, { word: "battery", hint: "Rechargeable power cell for portable devices" }]
   }
 };
+const verifiedWords = new Set([
+  ...Object.values(fallbackWords).flatMap((words) => words.map(({ word }) => word)),
+  ...Object.values(themedWords).flatMap((byLen) => Object.values(byLen).flatMap((words) => words.map(({ word }) => word)))
+]);
 
-async function newRound(lengths = levelFor(state.wordLength).lengths) {
-  state.wordLength = lengths[randomIndex(lengths.length)];
+async function newRound(lengths = levelFor(state.wordLength).lengths, mode = "endless") {
+  state.mode = mode;
+  state.wordLength = mode === "daily" ? 5 : lengths[randomIndex(lengths.length)];
   const loadToken = ++state.loadToken;
   const wordLength = state.wordLength;
   clearInterval(state.timerId);
@@ -731,26 +822,37 @@ async function newRound(lengths = levelFor(state.wordLength).lengths) {
   buildKeyboard();
   updateHeader();
   updateHints();
-  showToast("Choosing a fresh word…");
-  const themedPool = themedWords[state.wordTheme]?.[wordLength];
+  showToast(mode === "daily" ? "Loading today's puzzle…" : "Choosing a fresh word…");
   let entry, pool;
-  if (themedPool?.length) {
-    entry = pickFreshEntry(themedPool);
-    pool = themedPool.map(item => item.word);
+  if (mode === "daily") {
+    const daily = getDailyChallenge();
+    state.dailyDateKey = daily.dateKey;
+    entry = daily.entry;
+    pool = daily.pool;
   } else {
-    ({ entry, pool } = await chooseAnswer(wordLength));
+    state.dailyDateKey = "";
+    const themedPool = themedWords[state.wordTheme]?.[wordLength];
+    if (themedPool?.length) {
+      entry = pickFreshEntry(themedPool);
+      pool = themedPool.map(item => item.word);
+    } else {
+      ({ entry, pool } = await chooseAnswer(wordLength));
+    }
+  }
+  if (elements.modeBadge) {
+    elements.modeBadge.textContent = mode === "daily" ? `DAILY · ${state.dailyDateKey}` : "ENDLESS";
   }
   if (window.gamePaused) await window.gamePaused;
   if (loadToken !== state.loadToken) return;
   state.answer = entry.word;
-  recordRecentWord(entry.word);
+  if (mode !== "daily") recordRecentWord(entry.word);
   state.hint = entry.hint;
   state.wordPool = pool;
   state.locked = false;
   updateHints();
-  showToast("Word ready");
+  showToast(state.stats.played === 0 ? "Clue ready — type or tap letters!" : "Word ready");
   startTimer();
-  saveRound();
+  if (mode !== "daily") saveRound();
   if (!document.querySelector("dialog[open]")) gameplayStart();
 }
 
@@ -840,8 +942,10 @@ function cacheElements() {
     board: document.querySelector("#board"), keyboard: document.querySelector("#keyboard"), toast: document.querySelector("#toast"), hintButton: document.querySelector("#hint-button"), hintCount: document.querySelector("#hint-count"), hintText: document.querySelector("#hint-text"),
     level: document.querySelector("#level"), round: document.querySelector("#round-number"), score: document.querySelector("#score"), streak: document.querySelector("#streak"), timer: document.querySelector("#timer"), attemptsLeft: document.querySelector("#attempts-left"), wordLength: document.querySelector("#word-length"), wordLengthCopy: document.querySelector("#word-length-copy"),
     soundButton: document.querySelector("#sound-button"), dashSoundButton: document.querySelector("#dash-sound-button"), themeButton: document.querySelector("#theme-button"), dashThemeButton: document.querySelector("#dash-theme-button"), themeColor: document.querySelector("#theme-color"), helpDialog: document.querySelector("#help-dialog"), statsDialog: document.querySelector("#stats-dialog"), resultDialog: document.querySelector("#result-dialog"),
-    statPlayed: document.querySelector("#stat-played"), statWins: document.querySelector("#stat-wins"), statRate: document.querySelector("#stat-rate"), statBest: document.querySelector("#stat-best"), statScore: document.querySelector("#stat-score"),
-    resultBadge: document.querySelector("#result-badge"), resultEyebrow: document.querySelector("#result-eyebrow"), resultTitle: document.querySelector("#result-title"), resultCopy: document.querySelector("#result-copy"), resultAnswer: document.querySelector("#result-answer"), resultPoints: document.querySelector("#result-points")
+    statPlayed: document.querySelector("#stat-played"), statWins: document.querySelector("#stat-wins"), statRate: document.querySelector("#stat-rate"), statBest: document.querySelector("#stat-best"), statScore: document.querySelector("#stat-score"), statFastest: document.querySelector("#stat-fastest"), statDailyStreak: document.querySelector("#stat-daily-streak"), achievementsList: document.querySelector("#achievements-list"),
+    modeBadge: document.querySelector("#mode-badge"), nextRound: document.querySelector("#next-round"),
+    resultBadge: document.querySelector("#result-badge"), resultEyebrow: document.querySelector("#result-eyebrow"), resultTitle: document.querySelector("#result-title"), resultCopy: document.querySelector("#result-copy"), resultAnswer: document.querySelector("#result-answer"), resultPoints: document.querySelector("#result-points"),
+    resultGuesses: document.querySelector("#result-guesses"), resultTime: document.querySelector("#result-time"), resultRecord: document.querySelector("#result-record")
   });
 }
 
@@ -891,6 +995,23 @@ function bindEvents() {
   elements.wordLength.addEventListener("change", () => {
     state.round += 1;
     newRound([Number(elements.wordLength.value)]);
+  });
+  document.querySelector("#share-result")?.addEventListener("click", async () => {
+    const text = buildShareText({
+      mode: state.mode,
+      dateKey: state.dailyDateKey,
+      guesses: state.guesses,
+      answer: state.answer,
+      won: state.guesses.includes(state.answer),
+      seconds: state.seconds,
+      score: state.lastRoundPoints
+    });
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("Result copied to clipboard");
+    } catch {
+      showToast("Copy unavailable on this device", true);
+    }
   });
   document.querySelector("#next-round").addEventListener("click", async () => {
     closeDialog(elements.resultDialog);
@@ -980,6 +1101,26 @@ if (typeof document !== "undefined") {
   difficulty.addEventListener("change", refreshStart);
   refreshStart();
   const expiry = saved && setTimeout(refreshStart, saved.startedAt + levelFor(saved.wordLength).seconds * 1000 - Date.now());
+  const dailyBtn = document.querySelector("#start-daily");
+  const dailyStatus = document.querySelector("#daily-status");
+  const refreshDaily = () => {
+    if (!dailyStatus) return;
+    const today = getDailyChallenge().dateKey;
+    dailyStatus.textContent = state.stats.lastDailyDate === today
+      ? `Solved today · ${state.stats.dailyStreak || 1}d streak`
+      : "Play today's 5-letter word";
+  };
+  refreshDaily();
+  dailyBtn?.addEventListener?.("click", () => {
+    clearTimeout(expiry);
+    document.querySelector("#dashboard").hidden = true;
+    document.querySelector(".topbar").hidden = false;
+    const puzzle = document.querySelector(".play-area");
+    puzzle.hidden = false;
+    bindEvents();
+    newRound([5], "daily");
+    puzzle.focus({ preventScroll: true });
+  });
   start.addEventListener("click", () => {
     clearTimeout(expiry);
     const savedRound = loadRound();

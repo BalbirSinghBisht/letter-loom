@@ -782,6 +782,8 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
   font-weight: 800;
   box-shadow: 0 3px 0 var(--key-edge);
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
   transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.16s ease;
 }
 .key:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-edge); }
@@ -1006,7 +1008,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
   justify-content: space-between;
   align-items: center;
   padding: 10px 14px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   border-radius: 12px;
   background: var(--surface-low);
   border: 1.5px solid var(--line);
@@ -1016,6 +1018,53 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .round-points strong { font-family: var(--font-mono); font-size: 18px; color: var(--exact-bg); }
 :root[data-theme="dark"] .round-points strong { color: #9ED2AF; }
 
+.daily-button { margin-top: 8px; width: 100%; font-size: 13px; }
+.result-breakdown {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.result-breakdown div {
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: var(--surface-low);
+  border: 1.5px solid var(--line);
+}
+.result-breakdown span { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+.result-breakdown strong { font-family: var(--font-mono); font-size: 14px; }
+.achievements-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+.ach-badge {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1.5px solid var(--line);
+  background: var(--surface-low);
+  color: var(--muted);
+}
+.ach-badge.earned {
+  border-color: var(--exact-edge);
+  background: var(--exact-bg);
+  color: var(--exact-ink);
+}
+.tile.pop { animation: tilePop 0.14s ease; }
+.board-row.win .tile { animation: winBounce 0.45s ease both; }
+.board-row.win .tile:nth-child(2) { animation-delay: 0.06s; }
+.board-row.win .tile:nth-child(3) { animation-delay: 0.12s; }
+.board-row.win .tile:nth-child(4) { animation-delay: 0.18s; }
+.board-row.win .tile:nth-child(5) { animation-delay: 0.24s; }
+.board-row.win .tile:nth-child(6) { animation-delay: 0.3s; }
+.board-row.win .tile:nth-child(7) { animation-delay: 0.36s; }
+
+@keyframes tilePop { 50% { transform: scale(1.1); } }
+@keyframes winBounce { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-8px); } }
 @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 @keyframes tileReveal { 50% { transform: scale(1.08); } }
 

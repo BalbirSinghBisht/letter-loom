@@ -105,9 +105,9 @@
               </div>
               <span class="setup-label">Difficulty</span>
               <div class="diff-cards" role="group" aria-label="Difficulty">
-                <button type="button" class="diff-btn" data-diff="Easy" aria-pressed="false"><strong>Easy</strong><small>3–4 letters · 20m</small></button>
-                <button type="button" class="diff-btn selected" data-diff="Medium" aria-pressed="true"><strong>Medium</strong><small>5 letters · 15m</small></button>
-                <button type="button" class="diff-btn" data-diff="Hard" aria-pressed="false"><strong>Hard</strong><small>6–7 letters · 10m</small></button>
+                <button type="button" class="diff-btn" data-diff="Easy" aria-pressed="false"><strong>Easy</strong><small>3–4 letters · 5m</small></button>
+                <button type="button" class="diff-btn selected" data-diff="Medium" aria-pressed="true"><strong>Medium</strong><small>5 letters · 4m</small></button>
+                <button type="button" class="diff-btn" data-diff="Hard" aria-pressed="false"><strong>Hard</strong><small>6–7 letters · 3m</small></button>
               </div>
               <select id="word-theme" hidden>
                 <option value="classic" selected>Classic Mix · All words</option>
@@ -117,11 +117,12 @@
                 <option value="tech">Tech &amp; Games</option>
               </select>
               <select id="difficulty" hidden>
-                <option value="Easy">Easy · 3–4 letters · 20 min</option>
-                <option value="Medium" selected>Medium · 5 letters · 15 min</option>
-                <option value="Hard">Hard · 6–7 letters · 10 min</option>
+                <option value="Easy">Easy · 3–4 letters · 5 min</option>
+                <option value="Medium" selected>Medium · 5 letters · 4 min</option>
+                <option value="Hard">Hard · 6–7 letters · 3 min</option>
               </select>
               <button type="button" class="primary-button" id="start-game">Start a round</button>
+              <button type="button" class="secondary-button daily-button" id="start-daily">Daily Challenge · <span id="daily-status">Play today's 5-letter word</span></button>
             </div>
           </aside>
         </div>
@@ -163,14 +164,14 @@
           <div class="length-stat">
             <label for="word-length">LETTERS</label>
             <select id="word-length" aria-label="Choose word length">
-              <optgroup label="Easy · 20 min">
+              <optgroup label="Easy · 5 min">
                 <option value="3">3</option>
                 <option value="4">4</option>
               </optgroup>
-              <optgroup label="Medium · 15 min">
+              <optgroup label="Medium · 4 min">
                 <option value="5" selected>5</option>
               </optgroup>
-              <optgroup label="Hard · 10 min">
+              <optgroup label="Hard · 3 min">
                 <option value="6">6</option>
                 <option value="7">7</option>
               </optgroup>
@@ -184,7 +185,7 @@
         <div class="puzzle-workspace">
           <div class="assist-line">
             <div class="prompt">
-              <span class="mode-badge"><i aria-hidden="true"></i> ENDLESS</span>
+              <span class="mode-badge" id="mode-badge"><i aria-hidden="true"></i> ENDLESS</span>
               <p>Find the hidden <strong id="word-length-copy">5-letter</strong> word in the same number of tries.</p>
               <span class="tries-badge"><strong id="attempts-left">5</strong> TRIES</span>
             </div>
@@ -265,7 +266,7 @@
         <button class="modal-close" type="button" data-close="help-dialog" aria-label="Close instructions">×</button>
         <span class="eyebrow">QUICK GUIDE</span>
         <h2>How to play</h2>
-        <p>Each word gets a countdown. Easy gives you 20 minutes for 3–4 letters, Medium 15 for 5, and Hard 10 for 6–7. Changing the Letters menu starts a new word at its matching difficulty. The word length is also your turn limit: a three-letter game gives you three tries.</p>
+        <p>Each word gets a countdown. Easy gives you 5 minutes for 3–4 letters, Medium 4 for 5, and Hard 3 for 6–7. Changing the Letters menu starts a new word at its matching difficulty. The word length is also your turn limit: a three-letter game gives you three tries.</p>
 
         <div class="examples" aria-label="Feedback examples">
           <div class="example"><span class="mini-tile exact">L</span><p><strong>Woven in</strong><br />L is in the word and in the right spot.</p></div>
@@ -299,7 +300,8 @@
           <div><strong id="stat-rate">0%</strong><span>Win rate</span></div>
           <div><strong id="stat-best">0</strong><span>Best streak</span></div>
         </div>
-        <p class="best-score">Best score <strong id="stat-score">0</strong></p>
+        <p class="best-score">Best score <strong id="stat-score">0</strong> · Fastest <strong id="stat-fastest">—</strong> · Daily streak <strong id="stat-daily-streak">0</strong></p>
+        <div id="achievements-list" class="achievements-list" aria-label="Achievements"></div>
         <div class="pause-actions">
           <button class="secondary-button" id="stats-new-round" type="button">New round</button>
           <button class="text-button" id="stats-reset" type="button">Reset all stats</button>
@@ -315,7 +317,15 @@
         <p id="result-copy">You found the word.</p>
         <div class="answer-pill" id="result-answer">LOOM</div>
         <div class="round-points"><span>Round points</span><strong id="result-points">+0</strong></div>
-        <button class="primary-button" id="next-round" type="button">Weave another</button>
+        <div class="result-breakdown" id="result-breakdown" aria-label="Round performance">
+          <div><span>Guesses</span><strong id="result-guesses">0/5</strong></div>
+          <div><span>Time</span><strong id="result-time">0:00</strong></div>
+          <div><span>Record</span><strong id="result-record">—</strong></div>
+        </div>
+        <div class="pause-actions">
+          <button class="secondary-button" id="share-result" type="button">Share result</button>
+          <button class="primary-button" id="next-round" type="button">Weave another</button>
+        </div>
       </div>
     </dialog>
 
