@@ -215,7 +215,7 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   elements.themeButton.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} theme`);
   elements.themeButton.title = `${theme === "dark" ? "Light" : "Dark"} theme`;
-  elements.themeColor.content = theme === "dark" ? "#07091a" : "#eef1ff";
+  elements.themeColor.content = theme === "dark" ? "#17211b" : "#f2f0e8";
 }
 
 function loadTheme() {
