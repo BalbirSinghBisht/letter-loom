@@ -213,9 +213,12 @@ function clearSavedRound() {
 function applyTheme(theme) {
   state.theme = theme;
   document.documentElement.dataset.theme = theme;
-  elements.themeButton.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} theme`);
-  elements.themeButton.title = `${theme === "dark" ? "Light" : "Dark"} theme`;
-  elements.themeColor.content = theme === "dark" ? "#17211b" : "#f2f0e8";
+  for (const btn of [elements.themeButton, elements.dashThemeButton]) {
+    if (!btn) continue;
+    btn.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} theme`);
+    btn.title = `${theme === "dark" ? "Light" : "Dark"} theme`;
+  }
+  elements.themeColor.content = theme === "dark" ? "#14130F" : "#FDF9F1";
 }
 
 function loadTheme() {
@@ -691,10 +694,20 @@ function abandonRound() {
   newRound();
 }
 
+function syncSoundButtons() {
+  const muted = !state.soundEnabled || state.platformMuted;
+  for (const btn of [elements.soundButton, elements.dashSoundButton]) {
+    if (!btn) continue;
+    btn.classList.toggle("is-muted", muted);
+    btn.setAttribute("aria-label", state.soundEnabled ? "Mute sound" : "Turn sound on");
+    btn.disabled = state.platformMuted;
+    btn.title = state.platformMuted ? "Sound muted by platform settings" : "Sound";
+  }
+}
+
 function toggleSound() {
   state.soundEnabled = !state.soundEnabled;
-  elements.soundButton.classList.toggle("is-muted", !state.soundEnabled || state.platformMuted);
-  elements.soundButton.setAttribute("aria-label", state.soundEnabled ? "Mute sound" : "Turn sound on");
+  syncSoundButtons();
   if (state.soundEnabled) playTone(520);
 }
 
@@ -713,9 +726,7 @@ async function initializeSdk() {
     if (!state.sdkReady) return;
     const applySettings = (settings = {}) => {
       state.platformMuted = Boolean(settings.muteAudio);
-      elements.soundButton.classList.toggle("is-muted", !state.soundEnabled || state.platformMuted);
-      elements.soundButton.disabled = state.platformMuted;
-      elements.soundButton.title = state.platformMuted ? "Sound muted by platform settings" : "Sound";
+      syncSoundButtons();
     };
     applySettings(window.CrazyGames.SDK.game.settings);
     window.CrazyGames.SDK.game.addSettingsChangeListener(applySettings);
@@ -728,7 +739,7 @@ function cacheElements() {
     main: document.querySelector("main"), pauseButton: document.querySelector("#pause-button"), pauseDialog: document.querySelector("#pause-dialog"),
     board: document.querySelector("#board"), keyboard: document.querySelector("#keyboard"), toast: document.querySelector("#toast"), hintButton: document.querySelector("#hint-button"), hintCount: document.querySelector("#hint-count"), hintText: document.querySelector("#hint-text"),
     level: document.querySelector("#level"), round: document.querySelector("#round-number"), score: document.querySelector("#score"), streak: document.querySelector("#streak"), timer: document.querySelector("#timer"), attemptsLeft: document.querySelector("#attempts-left"), wordLength: document.querySelector("#word-length"), wordLengthCopy: document.querySelector("#word-length-copy"),
-    soundButton: document.querySelector("#sound-button"), themeButton: document.querySelector("#theme-button"), themeColor: document.querySelector("#theme-color"), helpDialog: document.querySelector("#help-dialog"), statsDialog: document.querySelector("#stats-dialog"), resultDialog: document.querySelector("#result-dialog"),
+    soundButton: document.querySelector("#sound-button"), dashSoundButton: document.querySelector("#dash-sound-button"), themeButton: document.querySelector("#theme-button"), dashThemeButton: document.querySelector("#dash-theme-button"), themeColor: document.querySelector("#theme-color"), helpDialog: document.querySelector("#help-dialog"), statsDialog: document.querySelector("#stats-dialog"), resultDialog: document.querySelector("#result-dialog"),
     statPlayed: document.querySelector("#stat-played"), statWins: document.querySelector("#stat-wins"), statRate: document.querySelector("#stat-rate"), statBest: document.querySelector("#stat-best"), statScore: document.querySelector("#stat-score"),
     resultBadge: document.querySelector("#result-badge"), resultEyebrow: document.querySelector("#result-eyebrow"), resultTitle: document.querySelector("#result-title"), resultCopy: document.querySelector("#result-copy"), resultAnswer: document.querySelector("#result-answer"), resultPoints: document.querySelector("#result-points")
   });
@@ -788,6 +799,8 @@ if (typeof document !== "undefined") {
   cacheElements();
   loadTheme();
   loadStats();
+  elements.dashThemeButton?.addEventListener?.("click", toggleTheme);
+  elements.dashSoundButton?.addEventListener?.("click", toggleSound);
   window.onPlatformPause?.(paused => {
     if (paused) {
       state.audioContext?.suspend();

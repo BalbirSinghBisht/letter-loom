@@ -184,6 +184,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
   border-bottom: 1px solid var(--line);
 }
 .studio-brand { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.studio-actions { display: flex; align-items: center; gap: 8px; }
 .studio-tile {
   display: inline-grid;
   place-items: center;
