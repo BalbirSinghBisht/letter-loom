@@ -87,8 +87,6 @@ test("public information pages and crawler files remain available", () => {
   }
   assert.deepEqual(readFileSync("ads.txt", "utf8").split(/\r?\n/).filter(line => line && !line.startsWith("#")), [
     "google.com, pub-4049662098933376, DIRECT, f08c47fec0942fa0",
-    "google.com, pub-5519830896693885, DIRECT, f08c47fec0942fa0",
-    "google.com, pub-4764333688337558, DIRECT, f08c47fec0942fa0",
   ]);
   assert.match(readFileSync("robots.txt", "utf8"), /User-agent: \*\s+Allow: \//);
 });

@@ -40,7 +40,7 @@
   </script>
   <meta name="google-site-verification" content="BFFcF52kqbMi88Cwk_ih4GD5d33PTTAX5DOAUtv96UY" />
     <meta name="google-adsense-account" content="ca-pub-4049662098933376" />
-    <script src="game-ads.js" data-site="letter-loom-eta.vercel.app" data-h5="off" data-site-game-id="v9ho34fgt6l4visx9wwljfkxn24t52ps"></script>
+    <script src="game-ads.js" data-site="letter-loom-eta.vercel.app" data-h5="on"></script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -54,26 +54,47 @@
 
     <main class="game-shell" aria-label="Letter Loom word game">
       <section id="dashboard" class="dashboard" aria-labelledby="game-title">
-        <h1 id="game-title" aria-label="Letter Loom">Letter <span aria-hidden="true"><b>L</b><b>O</b><b>O</b><b>M</b></span></h1>
-        <p>Choose a word length, read its clue, and use tile colors to uncover the answer.</p>
-        <dl>
-          <div><dt>Wins</dt><dd id="home-wins">0</dd></div>
-          <div><dt>Best streak</dt><dd id="home-streak">0</dd></div>
-          <div><dt>Best score</dt><dd id="home-score">0</dd></div>
-        </dl>
-        <label for="difficulty">Choose your word length</label>
-        <select id="difficulty">
-          <option value="Easy">Easy · 3–4 letters · 20 min</option>
-          <option value="Medium" selected>Medium · 5 letters · 15 min</option>
-          <option value="Hard">Hard · 6–7 letters · 10 min</option>
-        </select>
-        <button type="button" class="primary-button" id="start-game">Start a round</button>
-        <ol class="welcome-steps" aria-label="How a round works">
-          <li><span>01</span><strong>Read the clue</strong></li>
-          <li><span>02</span><strong>Enter a word</strong></li>
-          <li><span>03</span><strong>Follow the colors</strong></li>
-        </ol>
-        <a class="arcade-entry" href="arcade.html"><span aria-hidden="true">✦</span> Take a break in the GameMonetize Arcade <span aria-hidden="true">→</span></a>
+        <div class="studio-header">
+          <div class="studio-brand">
+            <span class="studio-tile" aria-hidden="true">L</span>
+            <span>Wordcraft Studio</span>
+          </div>
+          <span class="studio-badge"><i aria-hidden="true"></i> 3–7 Letters · Endless</span>
+        </div>
+
+        <div class="dash-grid">
+          <div class="dash-left">
+            <h1 id="game-title" aria-label="Letter Loom">Letter <span aria-hidden="true"><b>L</b><b>O</b><b>O</b><b>M</b></span></h1>
+            <p class="dash-sub">Weave the hidden word using live dictionary clues, color-coded tiles, and smart hints—crafted for curious kids and word-loving adults.</p>
+            <dl>
+              <div><dt>Wins</dt><dd id="home-wins">0</dd></div>
+              <div><dt>Best streak</dt><dd id="home-streak">0</dd></div>
+              <div><dt>Best score</dt><dd id="home-score">0</dd></div>
+            </dl>
+            <ol class="welcome-steps" aria-label="How a round works">
+              <li><span>01</span><strong>Read the clue</strong><small>Check the live definition to guide your first guess.</small></li>
+              <li><span>02</span><strong>Enter a word</strong><small>Type a 3-to-7 letter word within your tries.</small></li>
+              <li><span>03</span><strong>Follow the colors</strong><small>Green locks the spot, amber stays in play, stone is out.</small></li>
+            </ol>
+          </div>
+
+          <aside class="dash-right">
+            <div class="pace-card">
+              <div class="pace-head">
+                <h2>Choose your pace</h2>
+                <span>Difficulty</span>
+              </div>
+              <label for="difficulty">Choose your word length</label>
+              <select id="difficulty">
+                <option value="Easy">Easy · 3–4 letters · 20 min</option>
+                <option value="Medium" selected>Medium · 5 letters · 15 min</option>
+                <option value="Hard">Hard · 6–7 letters · 10 min</option>
+              </select>
+              <button type="button" class="primary-button" id="start-game">Start a round</button>
+              <a class="arcade-entry" href="arcade.html"><span aria-hidden="true">✦</span> Take a break in the Arcade <span aria-hidden="true">→</span></a>
+            </div>
+          </aside>
+        </div>
       </section>
 
       <header class="topbar" hidden>
@@ -130,35 +151,38 @@
           <div><span id="level">Medium</span><strong id="timer" role="timer" aria-label="Time left">0:00</strong></div>
         </div>
 
-        <div class="prompt">
-          <span class="mode-badge"><i aria-hidden="true"></i> ENDLESS</span>
-          <p>Find the hidden <strong id="word-length-copy">5-letter</strong> word in the same number of tries.</p>
-          <span class="tries-badge"><strong id="attempts-left">5</strong> TRIES</span>
-        </div>
-
-        <div class="assist-line">
-          <div class="clue-panel">
-            <span class="clue-label">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
-              Definition
-            </span>
-            <p id="hint-text" class="hint-text" role="status" hidden></p>
-            <button id="hint-button" class="hint-button" type="button" disabled>
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17v-1c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8v1zM10 21h4"/></svg>
-              Hint <span id="hint-count"></span>
-            </button>
-            <div class="feedback-legend" aria-label="Tile color meanings">
-              <span><i class="exact" aria-hidden="true"></i>Right position</span>
-              <span><i class="present" aria-hidden="true"></i>In the word</span>
-              <span><i class="absent" aria-hidden="true"></i>Not in the word</span>
+        <div class="puzzle-workspace">
+          <div class="assist-line">
+            <div class="prompt">
+              <span class="mode-badge"><i aria-hidden="true"></i> ENDLESS</span>
+              <p>Find the hidden <strong id="word-length-copy">5-letter</strong> word in the same number of tries.</p>
+              <span class="tries-badge"><strong id="attempts-left">5</strong> TRIES</span>
             </div>
+            <div class="clue-panel">
+              <span class="clue-label">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+                Definition
+              </span>
+              <p id="hint-text" class="hint-text" role="status" hidden></p>
+              <button id="hint-button" class="hint-button" type="button" disabled>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17v-1c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8v1zM10 21h4"/></svg>
+                Hint <span id="hint-count"></span>
+              </button>
+              <div class="feedback-legend" aria-label="Tile color meanings">
+                <span><i class="exact" aria-hidden="true"></i>Right position</span>
+                <span><i class="present" aria-hidden="true"></i>In the word</span>
+                <span><i class="absent" aria-hidden="true"></i>Not in the word</span>
+              </div>
+            </div>
+            <div id="toast" class="toast" role="status" aria-live="polite"></div>
           </div>
-          <div id="toast" class="toast" role="status" aria-live="polite"></div>
-        </div>
-        <div id="board" class="board" role="grid" aria-label="Guess board"></div>
-        <div id="keyboard" class="keyboard" aria-label="On-screen keyboard"></div>
 
-        <p class="keyboard-hint"><kbd>Enter</kbd> submit <span>•</span> <kbd>Backspace</kbd> delete</p>
+          <div class="board-stage">
+            <div id="board" class="board" role="grid" aria-label="Guess board"></div>
+            <div id="keyboard" class="keyboard" aria-label="On-screen keyboard"></div>
+            <p class="keyboard-hint"><kbd>Enter</kbd> submit <span>•</span> <kbd>Backspace</kbd> delete</p>
+          </div>
+        </div>
       </section>
       <section id="game-guide" class="site-guide" aria-labelledby="guide-title">
         <div class="guide-inner">
