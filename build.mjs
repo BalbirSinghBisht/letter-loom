@@ -19,7 +19,7 @@ const stripExternalLinks = (html) => html
   .replace(/<footer class="site-footer">[\s\S]*?<\/footer>\s*/g, "")
   .replace(/<a [^>]*href="https?:\/\/[^"]+"[^>]*>[\s\S]*?<\/a>/g, "");
 
-const injectHeadScript = (html, src) => html.replace("</head>", `  <script src="${src}"></script>\n  </head>`);
+const injectHeadScript = (html, src, attrs = "") => html.replace("</head>", `  <script src="${src}"${attrs}></script>\n  </head>`);
 
 // CrazyGames: strip AdSense; CrazyGames SDK v3 is loaded dynamically by game.js on crazygames.com
 writeFileSync("dist/crazygames/index.html", stripAds(readFileSync("dist/crazygames/index.html", "utf8")));
@@ -27,7 +27,8 @@ writeFileSync("dist/crazygames/index.html", stripAds(readFileSync("dist/crazygam
 // GamePix: no external ads, no third-party SDKs, no external links, relative paths, GamePix SDK v3
 const gamepixHtml = injectHeadScript(
   stripExternalLinks(stripAds(readFileSync("dist/gamepix/index.html", "utf8"))),
-  "https://integration.gamepix.com/sdk/v3/gamepix.sdk.js"
+  "https://integration.gamepix.com/sdk/v3/gamepix.sdk.js",
+  ' data-gamepix-id="71T277"'
 );
 writeFileSync("dist/gamepix/index.html", gamepixHtml);
 

@@ -700,7 +700,9 @@ function finishRound(won, timedOut = false) {
     if (reachedCelebrationMilestone(state.streak)) {
       callSdk("happytime");
       callSdk("reportGameCompletedPercentage", 100);
+      window.GamePix?.happyMoment?.();
     }
+    window.GamePix?.updateScore?.(state.score);
     [523, 659, 784].forEach((freq, i) => setTimeout(() => playTone(freq, .18), i * 85));
   } else {
     state.streak = 0;
@@ -1031,6 +1033,7 @@ function toggleSound() {
 }
 
 async function initializeSdk() {
+  window.GamePix?.loaded?.();
   if (!isCrazyGamesHost(location.hostname)) return;
   try {
     await new Promise((resolve, reject) => {
