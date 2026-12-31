@@ -273,15 +273,15 @@ kbd { padding:2px 6px; border:1px solid var(--line); border-radius:5px; backgrou
 /* Letter Loom uses a paper-and-ink palette with restrained, tactile controls. */
 :root {
   color-scheme: light;
-  --ink:#27372d; --muted:#68766a; --body-copy:#45564a;
+  --ink:#1e2d24; --muted:#647267; --body-copy:#405347;
   --bg-one:#f2f0e8; --bg-two:#f2f0e8;
   --surface:#fffdf8; --surface-soft:#f8f6ef; --surface-hover:#eeece3;
-  --line:#d9ddd3; --line-bright:#c7cec3;
-  --cyan:#47755a; --violet:#52785e; --pink:#a66748; --gold:#b98a32; --green:#4e805b;
+  --line:#d8ddd4; --line-bright:#bfcbbf;
+  --cyan:#315c43; --violet:#786879; --pink:#ad634c; --gold:#b88a3d; --green:#3f7550;
   --accent:var(--green); --accent-ink:#3b6d4b; --focus:#976d20;
-  --exact-bg:#4d805a; --exact-edge:#31553a; --exact-ink:#fff;
-  --present-bg:#d1a542; --present-edge:#8e6d26; --present-ink:#261e0d;
-  --absent:#7a837b; --absent-edge:#59635b; --absent-ink:#fff;
+  --exact-bg:#3f7550; --exact-edge:#284a34; --exact-ink:#fff;
+  --present-bg:#d2a543; --present-edge:#8b6825; --present-ink:#261e0d;
+  --absent:#68756d; --absent-edge:#4b594f; --absent-ink:#fff;
   --tile-bg:#fffdf8; --tile-border:#cbd2c8; --tile-edge:#d5d9d0; --tile-filled:#507b5a;
   --key-bg:#e9e9e1; --key-ink:#26372c; --key-edge:#c5cabe; --kbd-bg:#f8f6ef;
   --modal-backdrop:rgba(30,39,31,.55); --shadow:0 18px 50px rgba(38,52,39,.12);
@@ -294,7 +294,7 @@ button { font:inherit; }
 button:focus-visible,select:focus-visible,a:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
 .ambient,.energy-grid,body::before { display:none; }
 .game-shell { width:min(100%,1120px); min-height:100svh; margin:0 auto; padding:12px clamp(12px,3vw,36px) 8px; display:flex; flex-direction:column; gap:12px; }
-.dashboard { width:min(100%,700px); margin:auto; padding:clamp(22px,5vh,48px) clamp(18px,5vw,52px); border:1px solid var(--line); border-radius:8px; background:var(--surface); box-shadow:0 12px 35px rgba(38,52,39,.08); text-align:left; }
+.dashboard { width:min(100%,700px); margin:auto; padding:clamp(22px,5vh,48px) clamp(18px,5vw,52px); border:1px solid var(--line); border-top:3px solid var(--gold); border-radius:7px; background:var(--surface); box-shadow:0 16px 38px rgba(38,52,39,.1); text-align:left; }
 .dashboard h1 { margin:0; color:var(--ink); font-family:Georgia,"Times New Roman",serif; font-size:clamp(40px,7vw,62px); font-weight:500; letter-spacing:-.055em; line-height:1; }
 .dashboard h1 span { display:flex; gap:8px; margin:18px 0 20px; }
 .dashboard b { width:clamp(44px,7vw,62px); aspect-ratio:1; display:grid; place-items:center; border-radius:5px; color:#fff; background:#567c5d; font:500 1em Georgia,serif; box-shadow:none; }
@@ -356,11 +356,28 @@ button:focus-visible,select:focus-visible,a:focus-visible { outline:3px solid va
 @keyframes flip{0%{transform:rotateX(0)}48%,52%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}@keyframes shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
 @media(min-width:860px) and (min-height:620px){.play-area{display:grid;grid-template-columns:minmax(320px,1fr) minmax(280px,390px);grid-template-areas:"stats stats" "prompt prompt" "board assist" "keyboard assist" "hint hint";align-content:center;align-items:center;gap:10px 40px}.round-strip{grid-area:stats}.prompt{grid-area:prompt}.board{grid-area:board;width:min(39vh,390px)}.assist-line{grid-area:assist;align-self:start}.keyboard{grid-area:keyboard;justify-self:center}.keyboard-hint{grid-area:hint;text-align:center}}
 @media(max-width:859px){.game-shell{width:100%}.dashboard{width:min(100%,650px)}}
+@media(min-width:600px) and (max-width:859px){.play-area{width:min(100%,560px)}.board{width:min(52vw,370px)}.keyboard{width:min(100%,470px)}}
 @media(max-width:599px){.game-shell{min-height:100svh;gap:7px;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}.dashboard{padding:22px 16px 18px}.dashboard h1{font-size:clamp(38px,11vw,54px)}.dashboard h1 span{margin:14px 0}.dashboard p{font-size:14px}.dashboard dl{margin:17px 0 8px}.welcome-steps{grid-template-columns:1fr;margin-top:17px}.welcome-steps li,.welcome-steps li+li{padding:8px 0;border:0}.welcome-steps li+li{border-top:1px solid var(--line)}.arcade-entry{line-height:1.4}.topbar{min-height:52px;padding:5px 6px}.brand{gap:7px}.brand-mark{width:30px;height:30px}.brand strong{font-size:18px}.brand small{font-size:8px}.header-actions{gap:3px}.icon-button{width:33px;height:33px}.play-area{flex:none;width:100%;gap:6px;padding:0 0 5px}.round-strip{padding:6px 2px}.round-strip div{padding-inline:2px}.round-strip span,.round-strip label{font-size:8px;letter-spacing:0}.round-strip strong{font-size:12px}.length-stat select{width:42px;height:26px;padding:0;font-size:12px}.prompt{min-height:28px;gap:5px;font-size:10px}.prompt p{display:block;flex:1}.mode-badge,.tries-badge{padding:3px 5px;font-size:8px}.clue-panel{gap:6px 8px;padding:9px 10px}.hint-text{font-size:13px}.hint-button{min-height:33px;padding:4px 7px;font-size:12px}.clue-panel .feedback-legend{gap:5px 9px;padding-top:6px}.clue-panel .feedback-legend span{font-size:9px}.board{width:min(76vw,38svh,320px);padding:7px;gap:5px}.board-row{gap:5px}.tile{font-size:clamp(19px,6.7vw,26px)}.keyboard{width:100%;padding:7px 4px;gap:5px}.key-row{gap:3px}.key{height:clamp(37px,5.2svh,45px);font-size:clamp(10px,3vw,13px)}.key.wide{font-size:clamp(8px,2.4vw,10px)}.keyboard-hint{font-size:9px}.modal{padding:12px 9px}.modal-card{padding:22px 15px}.modal h2{font-size:26px}.stats-grid{grid-template-columns:repeat(2,1fr)}.stats-grid div:nth-child(3){border-left:0;border-top:1px solid var(--line)}.stats-grid div:nth-child(4){border-top:1px solid var(--line)}.guide-grid{grid-template-columns:1fr}.guide-grid article,.guide-grid article+article{padding:13px 0;border:0}.guide-grid article+article{border-top:1px solid var(--line)}.guide-footer{grid-template-columns:1fr;gap:10px}.site-guide{padding:35px 18px 45px}}
 @media(max-width:370px){.brand small{display:none}.round-strip span,.round-strip label{font-size:7px}.keyboard{padding-inline:2px}.key-row{gap:2px}.key{min-height:35px}.board{width:min(74vw,35svh,286px)}}
 @media(max-height:650px) and (max-width:599px){.game-shell{gap:5px}.play-area{gap:4px}.board{width:min(70vw,32svh,270px)}.keyboard{padding-block:5px;gap:4px}.key{height:clamp(33px,4.8svh,39px)}.keyboard-hint{display:none}}
 @media(max-height:500px) and (orientation:landscape){.play-area{display:grid;grid-template-columns:minmax(210px,310px) minmax(250px,1fr);grid-template-areas:"stats stats" "prompt prompt" "assist board" "keyboard board";align-content:center;align-items:center;gap:6px 20px}.round-strip{grid-area:stats}.prompt{grid-area:prompt}.assist-line{grid-area:assist}.board{grid-area:board;width:min(65svh,270px)}.keyboard{grid-area:keyboard}.key{height:clamp(29px,8svh,38px)}.keyboard-hint{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
-:root[data-theme="light"]{color-scheme:light;--ink:#27372d;--muted:#68766a;--body-copy:#45564a;--bg-one:#f2f0e8;--bg-two:#f2f0e8;--surface:#fffdf8;--surface-soft:#f8f6ef;--surface-hover:#eeece3;--line:#d9ddd3;--line-bright:#c7cec3;--cyan:#47755a;--violet:#52785e;--pink:#a66748;--gold:#b98a32;--green:#4e805b;--accent-ink:#3b6d4b;--focus:#976d20;--key-bg:#e9e9e1;--key-ink:#26372c;--key-edge:#c5cabe;--kbd-bg:#f8f6ef;--modal-backdrop:rgba(30,39,31,.55);--shadow:0 18px 50px rgba(38,52,39,.12)}
+:root[data-theme="light"]{color-scheme:light;--ink:#1e2d24;--muted:#647267;--body-copy:#405347;--bg-one:#f2f0e8;--bg-two:#f2f0e8;--surface:#fffdf8;--surface-soft:#f8f6ef;--surface-hover:#eeece3;--line:#d8ddd4;--line-bright:#bfcbbf;--cyan:#315c43;--violet:#786879;--pink:#ad634c;--gold:#b88a3d;--green:#3f7550;--exact-bg:#3f7550;--exact-edge:#284a34;--exact-ink:#fff;--present-bg:#d2a543;--present-edge:#8b6825;--present-ink:#261e0d;--absent:#68756d;--absent-edge:#4b594f;--absent-ink:#fff;--accent-ink:#315c43;--focus:#976d20;--key-bg:#e9e9e1;--key-ink:#26372c;--key-edge:#c5cabe;--kbd-bg:#f8f6ef;--modal-backdrop:rgba(30,39,31,.55);--shadow:0 18px 50px rgba(38,52,39,.12)}
 :root[data-theme="dark"]{color-scheme:dark;--ink:#ece9de;--muted:#afb8ae;--body-copy:#cbd3c8;--bg-one:#17211b;--bg-two:#17211b;--surface:#202c24;--surface-soft:#29372e;--surface-hover:#34453a;--line:#526154;--line-bright:#718270;--cyan:#a9cbb3;--violet:#829f89;--pink:#bd8968;--gold:#dfbd78;--green:#81aa8b;--accent-ink:#c2dcc8;--focus:#f4cf7a;--tile-bg:#26342c;--tile-border:#4c5a4f;--tile-edge:#111a15;--key-bg:#35443a;--key-ink:#f5f1e8;--key-edge:#162119;--kbd-bg:#303e34;--modal-backdrop:rgba(4,8,6,.8);--shadow:0 28px 80px rgba(0,0,0,.45)}
 :root[data-theme="dark"] body{background:#17211b}:root[data-theme="dark"] .dashboard,:root[data-theme="dark"] .round-strip,:root[data-theme="dark"] .clue-panel,:root[data-theme="dark"] .keyboard,:root[data-theme="dark"] .modal-card,:root[data-theme="dark"] .topbar{background:#202c24}:root[data-theme="dark"] .board{background:#29372e}:root[data-theme="dark"] #difficulty,:root[data-theme="dark"] .length-stat select{color:var(--ink);background:#29372e}:root[data-theme="dark"] .welcome-steps li{background:#202c24}
+/* Keep the paper palette consistent and balance board scale with its keyboard. */
+.dashboard{border-top-color:#a87932}
+.topbar{padding-inline:14px}
+.round-strip{min-height:62px}
+.clue-panel{row-gap:9px}
+.board{border-color:#bfcbbf;background:#ebe9df}
+.tile{border-radius:3px}
+.keyboard{padding:12px;border-radius:5px}
+.key{border-color:#c5cabe;border-radius:4px}
+.primary-button,.secondary-button{min-height:48px;border-radius:5px}
+.primary-button{background:#315c43}
+.primary-button:hover{background:#284a34}
+.secondary-button:hover{background:var(--surface-hover)}
+.modal-card{padding:clamp(20px,4vw,30px)}
+@media(min-width:860px) and (min-height:620px){.play-area{column-gap:clamp(48px,8vw,112px);row-gap:12px}.board{width:min(43vh,410px)}.keyboard{width:min(100%,460px)}}
+@media(max-width:599px){.round-strip{min-height:52px}.board{width:min(80vw,42svh,340px)}.keyboard{padding:8px 5px}.clue-panel{padding:10px 11px}}
