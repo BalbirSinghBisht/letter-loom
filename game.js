@@ -47,14 +47,14 @@ export function isMeaningfulWord(results, guess) {
   });
 }
 
-export function parseWordResults(results, wordLength = 5) {
+export function parseWordResults(results, wordLength = 5, minFrequency = 5) {
   if (!Array.isArray(results)) return [];
   return results.flatMap((entry) => {
     const word = String(entry?.word || "").toLowerCase();
     const definition = entry?.defs?.[0];
     const frequency = Number(entry?.tags?.find((tag) => tag.startsWith("f:"))?.slice(2));
-    if (!/^[a-z]+$/.test(word) || word.length !== wordLength || !definition || entry.defHeadword || blockedWords.has(word) || !Number.isFinite(frequency) || frequency < 5) return [];
-    if (unsafeDefinition.test(definition) || /\b(obsolete|archaic|dialect)\b/i.test(definition)) return [];
+    if (!/^[a-z]+$/.test(word) || word.length !== wordLength || !definition || entry.defHeadword || blockedWords.has(word) || !Number.isFinite(frequency) || frequency < minFrequency) return [];
+    if (unsafeDefinition.test(definition) || /\b(obsolete|archaic|dialect|abbr\.|abbreviation|acronym|initialism|symbol for)\b/i.test(definition)) return [];
     return [{ word, hint: formatHint(definition, word), frequency }];
   });
 }
@@ -131,12 +131,12 @@ const fallbackWords = {
     { word: "ocean", hint: "Noun: A vast body of salt water." }, { word: "piano", hint: "Noun: A keyboard instrument with strings." }
   ],
   6: [
-    { word: "bridge", hint: "Noun: A structure built to cross over an obstacle." }, { word: "forest", hint: "Noun: A large area covered mainly with trees." },
-    { word: "planet", hint: "Noun: A large world that travels around a star." }, { word: "yellow", hint: "Adjective: The color of sunshine or a lemon." }
+    { word: "cipher", hint: "Noun: A secret or disguised way of writing a message." }, { word: "beacon", hint: "Noun: A bright guiding light or signal on a coast or hill." },
+    { word: "quartz", hint: "Noun: A hard crystalline mineral used in clocks and glass." }, { word: "velvet", hint: "Noun: A closely woven fabric with a soft, short pile." }
   ],
   7: [
-    { word: "rainbow", hint: "Noun: An arc of colors seen after rain." }, { word: "journey", hint: "Noun: Travel from one place to another." },
-    { word: "picture", hint: "Noun: An image made by drawing or photography." }, { word: "teacher", hint: "Noun: A person who helps others learn." }
+    { word: "alchemy", hint: "Noun: An ancient practice seeking to turn base metals into gold." }, { word: "glacier", hint: "Noun: A slow-moving river of dense, ancient ice." },
+    { word: "phantom", hint: "Noun: A ghostly figure or illusion." }, { word: "lantern", hint: "Noun: A portable lamp with a protective glass enclosure." }
   ]
 };
 const verifiedWords = new Set(Object.values(fallbackWords).flatMap((words) => words.map(({ word }) => word)));
@@ -256,12 +256,17 @@ async function requestWords(parameters) {
 
 async function chooseAnswer(wordLength) {
   const start = WORD_STARTS[randomIndex(WORD_STARTS.length)];
+  const levelName = levelFor(wordLength)?.name || "Medium";
+  const minFreq = levelName === "Easy" ? 12 : levelName === "Hard" ? 1.5 : 5;
 
   try {
     const pattern = `${start}${"?".repeat(wordLength - 1)}`;
-    const pool = parseWordResults(await requestWords({ sp: pattern, md: "df", max: "500" }), wordLength).sort((a, b) => b.frequency - a.frequency);
-    if (pool.length < 6) throw new Error("Word service returned too few easy words");
-    return { entry: pool[randomIndex(Math.min(pool.length, 40))], pool: pool.map(({ word }) => word) };
+    const pool = parseWordResults(await requestWords({ sp: pattern, md: "df", max: "500" }), wordLength, minFreq).sort((a, b) => b.frequency - a.frequency);
+    if (pool.length < 6) throw new Error("Word service returned too few matching words");
+    const sliceStart = levelName === "Easy" ? 0 : levelName === "Hard" ? Math.floor(pool.length * 0.35) : Math.min(6, Math.floor(pool.length * 0.15));
+    const sliceEnd = levelName === "Easy" ? Math.min(pool.length, 20) : levelName === "Hard" ? Math.min(pool.length, 90) : Math.min(pool.length, 45);
+    const band = pool.slice(sliceStart, Math.max(sliceStart + 1, sliceEnd));
+    return { entry: band[randomIndex(band.length)], pool: pool.map(({ word }) => word) };
   } catch (error) {
     console.warn("Online word service unavailable; using an offline word", error);
     const offlineWords = fallbackWords[wordLength];
@@ -932,7 +937,7 @@ if (typeof document !== "undefined") {
     const puzzle = document.querySelector(".play-area");
     puzzle.hidden = false;
     bindEvents();
-    if (savedRound && levelFor(savedRound.wordLength) === level) restoreRound(savedRound);
+    if (savedRound && state.wordTheme === "classic" && levelFor(savedRound.wordLength) === level) restoreRound(savedRound);
     else newRound(level.lengths);
     puzzle.focus({ preventScroll: true });
   });
