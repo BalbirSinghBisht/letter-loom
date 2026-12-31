@@ -767,7 +767,7 @@ async function initializeSdk() {
 
 function cacheElements() {
   Object.assign(elements, {
-    main: document.querySelector("main"), pauseButton: document.querySelector("#pause-button"), pauseDialog: document.querySelector("#pause-dialog"),
+    main: document.querySelector("main"), pauseButton: document.querySelector("#pause-button"), pauseDialog: document.querySelector("#pause-dialog"), mobileInput: document.querySelector("#mobile-key-input"),
     board: document.querySelector("#board"), keyboard: document.querySelector("#keyboard"), toast: document.querySelector("#toast"), hintButton: document.querySelector("#hint-button"), hintCount: document.querySelector("#hint-count"), hintText: document.querySelector("#hint-text"),
     level: document.querySelector("#level"), round: document.querySelector("#round-number"), score: document.querySelector("#score"), streak: document.querySelector("#streak"), timer: document.querySelector("#timer"), attemptsLeft: document.querySelector("#attempts-left"), wordLength: document.querySelector("#word-length"), wordLengthCopy: document.querySelector("#word-length-copy"),
     soundButton: document.querySelector("#sound-button"), dashSoundButton: document.querySelector("#dash-sound-button"), themeButton: document.querySelector("#theme-button"), dashThemeButton: document.querySelector("#dash-theme-button"), themeColor: document.querySelector("#theme-color"), helpDialog: document.querySelector("#help-dialog"), statsDialog: document.querySelector("#stats-dialog"), resultDialog: document.querySelector("#result-dialog"),
@@ -792,10 +792,25 @@ function bindEvents() {
     if (event.target === elements.hintButton && /^[a-z]$/i.test(event.key)) elements.hintButton.blur();
     if (event.key === "Enter" && event.target instanceof HTMLButtonElement && event.target.matches(":focus-visible")) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target === elements.mobileInput && event.key !== "Enter" && event.key !== "Backspace") return;
     if (event.key === "Enter" || event.key === "Backspace" || /^[a-z]$/i.test(event.key)) {
       event.preventDefault();
       handleKey(event.key);
     }
+  });
+  elements.board.addEventListener("click", () => {
+    if (!state.locked && !document.querySelector("dialog[open]")) elements.mobileInput?.focus({ preventScroll: true });
+  });
+  elements.mobileInput?.addEventListener("beforeinput", (event) => {
+    if (event.inputType === "deleteContentBackward") {
+      event.preventDefault();
+      handleKey("Backspace");
+    }
+  });
+  elements.mobileInput?.addEventListener("input", () => {
+    const letters = elements.mobileInput.value.toUpperCase().replace(/[^A-Z]/g, "");
+    elements.mobileInput.value = "";
+    for (const letter of letters) handleKey(letter);
   });
   document.addEventListener("touchend", resumeAudio, { passive: true });
   elements.pauseButton.addEventListener("click", () => openDialog(elements.pauseDialog));
