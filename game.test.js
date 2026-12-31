@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildShareText, fillRow, getAchievements, getDailyChallenge, hintLimit, letterHints, calculatePoints, formatHint, isCrazyGamesHost, isMeaningfulWord, normalizeSavedRound, parseWordResults, reachedCelebrationMilestone, scoreGuess } from "./game.js";
+import { buildShareText, fillRow, getAchievements, getAnalyticsSummary, getDailyChallenge, hintLimit, letterHints, calculatePoints, formatHint, isCrazyGamesHost, isMeaningfulWord, normalizeSavedRound, parseWordResults, reachedCelebrationMilestone, scoreGuess, trackEvent } from "./game.js";
 
 test("scores exact, present, and absent letters", () => {
   assert.deepEqual(scoreGuess("crane", "candy"), ["exact", "absent", "present", "present", "absent"]);
@@ -174,4 +174,15 @@ test("achievements and share text reflect player progress", () => {
   const share = buildShareText({ mode: "daily", dateKey: "2026-12-31", guesses: ["cater", "crane"], answer: "crane", won: true, seconds: 24, score: 610 });
   assert.match(share, /Letter Loom Daily \(2026-12-31\) · 2\/5 · 24s · 610 pts/);
   assert.match(share, /🟩🟩🟩🟩🟩/);
+});
+
+test("analytics tracks events and summarizes counts", () => {
+  const store = new Map();
+  const mockStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  trackEvent("round_start", { wordLength: 5 }, mockStorage);
+  trackEvent("round_win", { guesses: 3 }, mockStorage);
+  trackEvent("round_start", { wordLength: 4 }, mockStorage);
+  const summary = getAnalyticsSummary(mockStorage);
+  assert.equal(summary.total, 3);
+  assert.deepEqual(summary.counts, { round_start: 2, round_win: 1 });
 });

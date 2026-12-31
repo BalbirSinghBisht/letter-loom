@@ -117,6 +117,7 @@ const THEME_KEY = "letterLoom.theme.v1";
 const ROUND_KEY = "letterLoom.round.v1";
 const DAILY_KEY = "letterLoom.daily.v1";
 const PREFS_KEY = "letterLoom.prefs.v1";
+const ANALYTICS_KEY = "letterLoom.analytics.v1";
 const RECENT_KEY = "letterLoom.recent.v1";
 const MAX_RECENT = 25;
 const WORD_API = "https://api.datamuse.com/words";
@@ -182,6 +183,24 @@ export function getAchievements(stats) {
     { id: "nohint", label: "No-Hint Champion", earned: (stats.noHintWins || 0) >= 1 },
     { id: "seven", label: "Seven-Letter Expert", earned: (stats.sevenLetterWins || 0) >= 1 }
   ];
+}
+
+export function trackEvent(name, meta = {}, storage = globalThis.localStorage) {
+  try {
+    const events = JSON.parse(storage?.getItem(ANALYTICS_KEY) || "[]");
+    const next = [...(Array.isArray(events) ? events : []), { name, meta, at: Date.now() }].slice(-50);
+    storage?.setItem(ANALYTICS_KEY, JSON.stringify(next));
+    return next;
+  } catch { return []; }
+}
+
+export function getAnalyticsSummary(storage = globalThis.localStorage) {
+  try {
+    const events = JSON.parse(storage?.getItem(ANALYTICS_KEY) || "[]");
+    if (!Array.isArray(events)) return { total: 0, counts: {} };
+    const counts = events.reduce((acc, e) => { acc[e.name] = (acc[e.name] || 0) + 1; return acc; }, {});
+    return { total: events.length, counts };
+  } catch { return { total: 0, counts: {} }; }
 }
 
 export function buildShareText({ mode, dateKey, guesses, answer, won, seconds, score }) {
@@ -546,6 +565,7 @@ function useHint() {
   const { next } = letterHints(state.answer, state.guesses, state.revealed);
   if (next < 0) return;
   state.revealed.push(next);
+  trackEvent("hint_used", { wordLength: state.wordLength });
   updateHints();
   showToast(`Letter ${next + 1} is ${state.answer[next].toUpperCase()}`);
   saveRound();
@@ -699,6 +719,7 @@ function finishRound(won, timedOut = false) {
   elements.resultPoints.textContent = `+${points}`;
   if (elements.nextRound) elements.nextRound.textContent = state.mode === "daily" ? "Play Endless" : "Weave another";
   saveDailyState(true, won, points);
+  trackEvent(won ? "round_win" : "round_loss", { mode: state.mode, wordLength: state.wordLength, guesses: state.guesses.length, seconds: state.seconds });
   saveStats();
   updateHeader();
   updateStats();
@@ -947,6 +968,7 @@ async function newRound(lengths = levelFor(state.wordLength).lengths, mode = "en
   updateHints();
   showToast(state.stats.played === 0 ? "Clue ready — type or tap letters!" : "Word ready");
   startTimer();
+  trackEvent("round_start", { mode, wordLength: state.wordLength });
   if (mode !== "daily") saveRound();
   if (!document.querySelector("dialog[open]")) gameplayStart();
 }
