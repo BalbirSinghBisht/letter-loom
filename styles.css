@@ -1160,6 +1160,15 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
   .keyboard-hint, .clue-tips { display: none; }
 }
 
+@media (max-height: 500px) {
+  .topbar { min-height: 40px; padding: 3px 10px; }
+  .round-strip { padding: 3px 6px; }
+  .clue-panel { padding: 5px 10px; }
+  .board-stage { padding: 4px 6px; gap: 4px; }
+  .board { --tile-size: min(36px, calc((100dvh - 265px) / var(--word-length, 5))); padding: 4px; gap: 3px; }
+  .key { height: 30px; font-size: 12px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
