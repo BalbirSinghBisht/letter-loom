@@ -461,7 +461,7 @@ function gameplayStop() {
 
 function openDialog(dialog) {
   if (dialog.open || (dialog !== elements.resultDialog && (state.locked || !tick()))) return;
-  // Native modal dialogs make GameMonetize’s verification toolbar inert.
+  // Native modal dialogs make the platform toolbar inert.
   if (document.querySelector("script[data-game-id]")) {
     dialog.show();
     elements.main.inert = true;
@@ -694,6 +694,37 @@ function abandonRound() {
   newRound();
 }
 
+function resetGame() {
+  state.score = 0;
+  state.streak = 0;
+  state.round = 1;
+  clearSavedRound();
+  newRound();
+  showToast("Game restarted · Score reset");
+}
+
+function resetStats() {
+  state.stats = { ...defaultStats };
+  saveStats();
+  updateStats();
+  document.querySelector("#home-wins").textContent = state.stats.wins;
+  document.querySelector("#home-streak").textContent = state.stats.bestStreak;
+  document.querySelector("#home-score").textContent = state.stats.bestScore;
+  showToast("All stats reset");
+}
+
+function returnToDashboard() {
+  clearInterval(state.timerId);
+  state.pauseStartedAt = 0;
+  callSdk("gameplayStop");
+  document.querySelector("#home-wins").textContent = state.stats.wins;
+  document.querySelector("#home-streak").textContent = state.stats.bestStreak;
+  document.querySelector("#home-score").textContent = state.stats.bestScore;
+  document.querySelector(".play-area").hidden = true;
+  document.querySelector(".topbar").hidden = true;
+  document.querySelector("#dashboard").hidden = false;
+}
+
 function syncSoundButtons() {
   const muted = !state.soundEnabled || state.platformMuted;
   for (const btn of [elements.soundButton, elements.dashSoundButton]) {
@@ -746,6 +777,8 @@ function cacheElements() {
 }
 
 function bindEvents() {
+  if (bindEvents.done) return;
+  bindEvents.done = true;
   document.addEventListener("keydown", (event) => {
     const dialog = document.querySelector("dialog[open]");
     if (dialog) {
@@ -782,7 +815,10 @@ function bindEvents() {
     newRound();
   });
   document.querySelector("#stats-new-round").addEventListener("click", abandonRound);
+  document.querySelector("#stats-reset")?.addEventListener("click", resetStats);
   document.querySelector("#pause-restart")?.addEventListener("click", abandonRound);
+  document.querySelector("#pause-reset")?.addEventListener("click", resetGame);
+  document.querySelector("#pause-menu")?.addEventListener("click", returnToDashboard);
   document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => closeDialog(document.querySelector(`#${button.dataset.close}`))));
   for (const dialog of [elements.pauseDialog, elements.helpDialog, elements.statsDialog, elements.resultDialog]) {
     dialog.addEventListener("cancel", event => {
@@ -840,6 +876,6 @@ if (typeof document !== "undefined") {
     if (savedRound && levelFor(savedRound.wordLength) === level) restoreRound(savedRound);
     else newRound(level.lengths);
     puzzle.focus({ preventScroll: true });
-  }, { once: true });
+  });
   initializeSdk();
 }

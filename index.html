@@ -102,7 +102,6 @@
                 <option value="Hard">Hard · 6–7 letters · 10 min</option>
               </select>
               <button type="button" class="primary-button" id="start-game">Start a round</button>
-              <a class="arcade-entry" href="arcade.html"><span aria-hidden="true">✦</span> Take a break in the Arcade <span aria-hidden="true">→</span></a>
             </div>
           </aside>
         </div>
@@ -215,7 +214,7 @@
 
     <footer class="site-footer">
       <nav aria-label="Website information">
-        <a href="#game-guide">Strategy notes</a><a href="arcade.html">Arcade</a><a href="about.html">About &amp; Guide</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a>
+        <a href="#game-guide">Strategy notes</a><a href="about.html">About &amp; Guide</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a>
       </nav>
     </footer>
 
@@ -226,6 +225,8 @@
         <div class="pause-actions">
           <button class="primary-button" type="button" id="resume-button" data-close="pause-dialog" autofocus>▶ Resume game</button>
           <button class="secondary-button" type="button" id="pause-restart" data-close="pause-dialog">↻ Restart round</button>
+          <button class="secondary-button" type="button" id="pause-reset" data-close="pause-dialog">⟲ Restart game (Reset score)</button>
+          <button class="text-button" type="button" id="pause-menu" data-close="pause-dialog">Back to menu</button>
         </div>
       </div>
     </dialog>
@@ -270,7 +271,10 @@
           <div><strong id="stat-best">0</strong><span>Best streak</span></div>
         </div>
         <p class="best-score">Best score <strong id="stat-score">0</strong></p>
-        <button class="secondary-button" id="stats-new-round" type="button">New round</button>
+        <div class="pause-actions">
+          <button class="secondary-button" id="stats-new-round" type="button">New round</button>
+          <button class="text-button" id="stats-reset" type="button">Reset all stats</button>
+        </div>
       </div>
     </dialog>
 
