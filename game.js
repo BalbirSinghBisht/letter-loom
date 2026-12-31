@@ -115,6 +115,8 @@ export function normalizeSavedRound(saved, now = Date.now()) {
 const STORAGE_KEY = "letterLoom.stats.v1";
 const THEME_KEY = "letterLoom.theme.v1";
 const ROUND_KEY = "letterLoom.round.v1";
+const RECENT_KEY = "letterLoom.recent.v1";
+const MAX_RECENT = 25;
 const WORD_API = "https://api.datamuse.com/words";
 const WORD_STARTS = "aaaabbbbccccddddeeeeffffgggghhhhiiiillllmmmmnnnnoooopppprrrrssssttttuuuuvvvvwwww";
 const fallbackWords = {
@@ -163,6 +165,7 @@ const state = {
   platformMuted: false,
   theme: "dark",
   wordTheme: "classic",
+  recentWords: [],
   keyStates: {},
   hint: "",
   revealed: [],
@@ -254,6 +257,28 @@ async function requestWords(parameters) {
   }
 }
 
+function loadRecentWords() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RECENT_KEY));
+    if (Array.isArray(saved)) state.recentWords = saved.filter(w => typeof w === "string").slice(-MAX_RECENT);
+  } catch { /* Storage is optional. */ }
+}
+
+function recordRecentWord(word) {
+  if (!word) return;
+  state.recentWords = [...state.recentWords.filter(w => w !== word), word].slice(-MAX_RECENT);
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(state.recentWords)); } catch { /* Storage is optional. */ }
+}
+
+function pickFreshEntry(candidates) {
+  const recentSet = new Set(state.recentWords);
+  const fresh = candidates.filter(item => item.word !== state.answer && !recentSet.has(item.word));
+  if (fresh.length) return fresh[randomIndex(fresh.length)];
+  const notLast = candidates.filter(item => item.word !== state.answer);
+  const pool = notLast.length ? notLast : candidates;
+  return [...pool].sort((a, b) => state.recentWords.indexOf(a.word) - state.recentWords.indexOf(b.word))[0];
+}
+
 async function chooseAnswer(wordLength) {
   const start = WORD_STARTS[randomIndex(WORD_STARTS.length)];
   const levelName = levelFor(wordLength)?.name || "Medium";
@@ -266,12 +291,11 @@ async function chooseAnswer(wordLength) {
     const sliceStart = levelName === "Easy" ? 0 : levelName === "Hard" ? Math.floor(pool.length * 0.35) : Math.min(6, Math.floor(pool.length * 0.15));
     const sliceEnd = levelName === "Easy" ? Math.min(pool.length, 20) : levelName === "Hard" ? Math.min(pool.length, 90) : Math.min(pool.length, 45);
     const band = pool.slice(sliceStart, Math.max(sliceStart + 1, sliceEnd));
-    return { entry: band[randomIndex(band.length)], pool: pool.map(({ word }) => word) };
+    return { entry: pickFreshEntry(band), pool: pool.map(({ word }) => word) };
   } catch (error) {
     console.warn("Online word service unavailable; using an offline word", error);
     const offlineWords = fallbackWords[wordLength];
-    const entry = offlineWords[randomIndex(offlineWords.length)];
-    return { entry, pool: offlineWords.map(({ word }) => word) };
+    return { entry: pickFreshEntry(offlineWords), pool: offlineWords.map(({ word }) => word) };
   }
 }
 
@@ -711,7 +735,7 @@ async function newRound(lengths = levelFor(state.wordLength).lengths) {
   const themedPool = themedWords[state.wordTheme]?.[wordLength];
   let entry, pool;
   if (themedPool?.length) {
-    entry = themedPool[randomIndex(themedPool.length)];
+    entry = pickFreshEntry(themedPool);
     pool = themedPool.map(item => item.word);
   } else {
     ({ entry, pool } = await chooseAnswer(wordLength));
@@ -719,6 +743,7 @@ async function newRound(lengths = levelFor(state.wordLength).lengths) {
   if (window.gamePaused) await window.gamePaused;
   if (loadToken !== state.loadToken) return;
   state.answer = entry.word;
+  recordRecentWord(entry.word);
   state.hint = entry.hint;
   state.wordPool = pool;
   state.locked = false;
@@ -894,6 +919,7 @@ if (typeof document !== "undefined") {
   cacheElements();
   loadTheme();
   loadStats();
+  loadRecentWords();
   elements.dashThemeButton?.addEventListener?.("click", toggleTheme);
   elements.dashSoundButton?.addEventListener?.("click", toggleSound);
   window.onPlatformPause?.(paused => {
