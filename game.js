@@ -18,8 +18,8 @@ export const scoreGuess = (guess, answer) => {
   return result;
 };
 
-export const calculatePoints = (guessCount, elapsedSeconds, streak) =>
-  Math.max(100, 700 - (guessCount - 1) * 90 - Math.min(elapsedSeconds, 180)) + Math.min(streak, 10) * 25;
+export const calculatePoints = (guessCount, elapsedSeconds, streak, timeLimit = 240) =>
+  Math.max(100, 700 - (guessCount - 1) * 90 - Math.round(Math.min(elapsedSeconds, timeLimit) / Math.max(1, timeLimit) * 200)) + Math.min(streak, 10) * 25;
 
 export const reachedCelebrationMilestone = (streak) => streak === 5;
 
@@ -32,7 +32,7 @@ export function formatHint(definition, answer) {
 }
 
 const blockedWords = new Set(["bitch", "boobs", "dicks", "penis", "pussy", "sluts", "whore"]);
-const unsafeDefinition = /\b(surname|given name|proper noun|vulgar|racial slur|vagina|penis|anus|fuck)\b/i;
+const unsafeDefinition = /\b(surname|given name|proper noun|vulgar|racial slur|vagina|penis|anus|fuck|slang|derogatory|offensive|pejorative)\b/i;
 
 export function isMeaningfulWord(results, guess) {
   if (!Array.isArray(results)) return false;
@@ -115,6 +115,8 @@ export function normalizeSavedRound(saved, now = Date.now()) {
 const STORAGE_KEY = "letterLoom.stats.v1";
 const THEME_KEY = "letterLoom.theme.v1";
 const ROUND_KEY = "letterLoom.round.v1";
+const DAILY_KEY = "letterLoom.daily.v1";
+const PREFS_KEY = "letterLoom.prefs.v1";
 const RECENT_KEY = "letterLoom.recent.v1";
 const MAX_RECENT = 25;
 const WORD_API = "https://api.datamuse.com/words";
@@ -162,10 +164,10 @@ const fallbackWords = {
     { word: "thunder", hint: "Noun: A loud rumbling sound following a flash of lightning." }, { word: "crystal", hint: "Noun: A clear, transparent mineral with flat faces." }
   ]
 };
-const defaultStats = { played: 0, wins: 0, bestStreak: 0, bestScore: 0, fastestSolve: null, dailyStreak: 0, bestDailyStreak: 0, lastDailyDate: "" };
+const defaultStats = { played: 0, wins: 0, bestStreak: 0, bestScore: 0, fastestSolve: null, dailyStreak: 0, bestDailyStreak: 0, lastDailyDate: "", totalGuesses: 0, perfectSolves: 0, noHintWins: 0, sevenLetterWins: 0 };
 
 export function getDailyChallenge(date = new Date()) {
-  const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const dateKey = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
   let hash = 0;
   for (let i = 0; i < dateKey.length; i += 1) hash = (hash * 31 + dateKey.charCodeAt(i)) >>> 0;
   const pool = fallbackWords[5];
@@ -174,11 +176,11 @@ export function getDailyChallenge(date = new Date()) {
 
 export function getAchievements(stats) {
   return [
-    { id: "first", label: "First Weave", earned: stats.wins >= 1 },
-    { id: "streak5", label: "5-Win Streak", earned: stats.bestStreak >= 5 },
-    { id: "speed", label: "Speed (<30s)", earned: Number.isInteger(stats.fastestSolve) && stats.fastestSolve <= 30 },
-    { id: "score1k", label: "1,000+ Score", earned: stats.bestScore >= 1000 },
-    { id: "daily", label: "Daily Solver", earned: stats.bestDailyStreak >= 1 }
+    { id: "perfect", label: "First Perfect Solve", earned: (stats.perfectSolves || 0) >= 1 },
+    { id: "daily5", label: "5-Day Streak", earned: (stats.bestDailyStreak || 0) >= 5 },
+    { id: "master", label: "Word Master", earned: (stats.wins || 0) >= 10 },
+    { id: "nohint", label: "No-Hint Champion", earned: (stats.noHintWins || 0) >= 1 },
+    { id: "seven", label: "Seven-Letter Expert", earned: (stats.sevenLetterWins || 0) >= 1 }
   ];
 }
 
@@ -213,6 +215,8 @@ const state = {
   mode: "endless",
   dailyDateKey: "",
   lastRoundPoints: 0,
+  colorblind: false,
+  reducedMotion: false,
   recentWords: [],
   keyStates: {},
   hint: "",
@@ -249,6 +253,7 @@ function loadRound() {
 
 function saveRound() {
   if (!state.answer) return;
+  if (state.mode === "daily") { saveDailyState(false, false, 0); return; }
   try {
     localStorage.setItem(ROUND_KEY, JSON.stringify({
       wordLength: state.wordLength, answer: state.answer, guesses: state.guesses, current: state.current,
@@ -260,6 +265,61 @@ function saveRound() {
 
 function clearSavedRound() {
   try { localStorage.removeItem(ROUND_KEY); } catch { /* Storage is optional. */ }
+}
+
+function saveDailyState(finished = false, won = false, points = 0) {
+  if (state.mode !== "daily" || !state.dailyDateKey) return;
+  try {
+    localStorage.setItem(DAILY_KEY, JSON.stringify({
+      dateKey: state.dailyDateKey,
+      guesses: state.guesses,
+      current: state.current,
+      startedAt: state.startedAt,
+      seconds: state.seconds,
+      revealed: state.revealed,
+      finished,
+      won,
+      points
+    }));
+  } catch { /* Daily persistence is optional. */ }
+}
+
+function loadDailyState(dateKey) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DAILY_KEY));
+    if (saved && saved.dateKey === dateKey && Array.isArray(saved.guesses)) return saved;
+  } catch { /* Storage is optional. */ }
+  return null;
+}
+
+function applyPrefs() {
+  if (document.documentElement?.dataset) {
+    document.documentElement.dataset.colorblind = String(state.colorblind);
+    document.documentElement.dataset.reducedMotion = String(state.reducedMotion);
+  }
+  if (elements.colorblindToggle) {
+    elements.colorblindToggle.textContent = `Colorblind: ${state.colorblind ? "On" : "Off"}`;
+    elements.colorblindToggle.setAttribute("aria-pressed", String(state.colorblind));
+  }
+  if (elements.motionToggle) {
+    elements.motionToggle.textContent = `Reduced motion: ${state.reducedMotion ? "On" : "Off"}`;
+    elements.motionToggle.setAttribute("aria-pressed", String(state.reducedMotion));
+  }
+}
+
+function loadPrefs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREFS_KEY));
+    if (saved && typeof saved === "object") {
+      state.colorblind = Boolean(saved.colorblind);
+      state.reducedMotion = Boolean(saved.reducedMotion);
+    }
+  } catch { /* Preferences are optional. */ }
+  applyPrefs();
+}
+
+function savePrefs() {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ colorblind: state.colorblind, reducedMotion: state.reducedMotion })); } catch { /* Optional. */ }
 }
 
 function applyTheme(theme) {
@@ -450,6 +510,7 @@ function updateStats() {
   elements.statBest.textContent = state.stats.bestStreak;
   elements.statScore.textContent = state.stats.bestScore.toLocaleString();
   if (elements.statFastest) elements.statFastest.textContent = Number.isInteger(state.stats.fastestSolve) ? `${state.stats.fastestSolve}s` : "—";
+  if (elements.statAvgGuesses) elements.statAvgGuesses.textContent = state.stats.wins ? (state.stats.totalGuesses / state.stats.wins).toFixed(1) : "—";
   if (elements.statDailyStreak) elements.statDailyStreak.textContent = state.stats.dailyStreak || 0;
   if (elements.achievementsList) {
     elements.achievementsList.replaceChildren(...getAchievements(state.stats).map((ach) => {
@@ -590,9 +651,13 @@ function finishRound(won, timedOut = false) {
 
   if (won) {
     state.streak += 1;
-    points = calculatePoints(state.guesses.length, state.seconds, state.streak - 1);
+    points = calculatePoints(state.guesses.length, state.seconds, state.streak - 1, levelFor(state.wordLength).seconds);
     state.score += points;
     state.stats.wins += 1;
+    state.stats.totalGuesses = (state.stats.totalGuesses || 0) + state.guesses.length;
+    if (state.guesses.length === 1) state.stats.perfectSolves = (state.stats.perfectSolves || 0) + 1;
+    if (state.revealed.length === 0) state.stats.noHintWins = (state.stats.noHintWins || 0) + 1;
+    if (state.wordLength === 7) state.stats.sevenLetterWins = (state.stats.sevenLetterWins || 0) + 1;
     state.stats.bestStreak = Math.max(state.stats.bestStreak, state.streak);
     const isNewBestScore = state.score > state.stats.bestScore;
     state.stats.bestScore = Math.max(state.stats.bestScore, state.score);
@@ -633,6 +698,7 @@ function finishRound(won, timedOut = false) {
   elements.resultAnswer.textContent = state.answer.toUpperCase();
   elements.resultPoints.textContent = `+${points}`;
   if (elements.nextRound) elements.nextRound.textContent = state.mode === "daily" ? "Play Endless" : "Weave another";
+  saveDailyState(true, won, points);
   saveStats();
   updateHeader();
   updateStats();
@@ -829,6 +895,35 @@ async function newRound(lengths = levelFor(state.wordLength).lengths, mode = "en
     state.dailyDateKey = daily.dateKey;
     entry = daily.entry;
     pool = daily.pool;
+    const savedDaily = loadDailyState(daily.dateKey);
+    if (savedDaily) {
+      state.answer = entry.word;
+      state.hint = entry.hint;
+      state.wordPool = pool;
+      state.guesses = savedDaily.guesses;
+      state.current = savedDaily.current || "";
+      state.revealed = savedDaily.revealed || [];
+      state.seconds = savedDaily.seconds || 0;
+      state.startedAt = savedDaily.startedAt || Date.now();
+      if (elements.modeBadge) elements.modeBadge.textContent = `DAILY · ${state.dailyDateKey}`;
+      renderSavedRound();
+      updateHeader();
+      updateHints();
+      if (savedDaily.finished) {
+        state.locked = true;
+        elements.resultAnswer.textContent = state.answer.toUpperCase();
+        elements.resultPoints.textContent = `+${savedDaily.points || 0}`;
+        elements.resultEyebrow.textContent = "DAILY COMPLETE";
+        elements.resultTitle.textContent = savedDaily.won ? "Already woven today!" : "Today's daily complete";
+        elements.resultCopy.textContent = "Come back tomorrow (UTC) for a new daily word.";
+        openDialog(elements.resultDialog);
+      } else {
+        state.locked = false;
+        startTimer();
+        showToast("Daily progress restored");
+      }
+      return;
+    }
   } else {
     state.dailyDateKey = "";
     const themedPool = themedWords[state.wordTheme]?.[wordLength];
@@ -942,7 +1037,7 @@ function cacheElements() {
     board: document.querySelector("#board"), keyboard: document.querySelector("#keyboard"), toast: document.querySelector("#toast"), hintButton: document.querySelector("#hint-button"), hintCount: document.querySelector("#hint-count"), hintText: document.querySelector("#hint-text"),
     level: document.querySelector("#level"), round: document.querySelector("#round-number"), score: document.querySelector("#score"), streak: document.querySelector("#streak"), timer: document.querySelector("#timer"), attemptsLeft: document.querySelector("#attempts-left"), wordLength: document.querySelector("#word-length"), wordLengthCopy: document.querySelector("#word-length-copy"),
     soundButton: document.querySelector("#sound-button"), dashSoundButton: document.querySelector("#dash-sound-button"), themeButton: document.querySelector("#theme-button"), dashThemeButton: document.querySelector("#dash-theme-button"), themeColor: document.querySelector("#theme-color"), helpDialog: document.querySelector("#help-dialog"), statsDialog: document.querySelector("#stats-dialog"), resultDialog: document.querySelector("#result-dialog"),
-    statPlayed: document.querySelector("#stat-played"), statWins: document.querySelector("#stat-wins"), statRate: document.querySelector("#stat-rate"), statBest: document.querySelector("#stat-best"), statScore: document.querySelector("#stat-score"), statFastest: document.querySelector("#stat-fastest"), statDailyStreak: document.querySelector("#stat-daily-streak"), achievementsList: document.querySelector("#achievements-list"),
+    statPlayed: document.querySelector("#stat-played"), statWins: document.querySelector("#stat-wins"), statRate: document.querySelector("#stat-rate"), statBest: document.querySelector("#stat-best"), statScore: document.querySelector("#stat-score"), statAvgGuesses: document.querySelector("#stat-avg-guesses"), statFastest: document.querySelector("#stat-fastest"), statDailyStreak: document.querySelector("#stat-daily-streak"), achievementsList: document.querySelector("#achievements-list"), colorblindToggle: document.querySelector("#colorblind-toggle"), motionToggle: document.querySelector("#motion-toggle"),
     modeBadge: document.querySelector("#mode-badge"), nextRound: document.querySelector("#next-round"),
     resultBadge: document.querySelector("#result-badge"), resultEyebrow: document.querySelector("#result-eyebrow"), resultTitle: document.querySelector("#result-title"), resultCopy: document.querySelector("#result-copy"), resultAnswer: document.querySelector("#result-answer"), resultPoints: document.querySelector("#result-points"),
     resultGuesses: document.querySelector("#result-guesses"), resultTime: document.querySelector("#result-time"), resultRecord: document.querySelector("#result-record")
@@ -996,6 +1091,16 @@ function bindEvents() {
     state.round += 1;
     newRound([Number(elements.wordLength.value)]);
   });
+  elements.colorblindToggle?.addEventListener("click", () => {
+    state.colorblind = !state.colorblind;
+    applyPrefs();
+    savePrefs();
+  });
+  elements.motionToggle?.addEventListener("click", () => {
+    state.reducedMotion = !state.reducedMotion;
+    applyPrefs();
+    savePrefs();
+  });
   document.querySelector("#share-result")?.addEventListener("click", async () => {
     const text = buildShareText({
       mode: state.mode,
@@ -1039,6 +1144,7 @@ function bindEvents() {
 if (typeof document !== "undefined") {
   cacheElements();
   loadTheme();
+  loadPrefs();
   loadStats();
   loadRecentWords();
   elements.dashThemeButton?.addEventListener?.("click", toggleTheme);

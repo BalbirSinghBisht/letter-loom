@@ -37,7 +37,7 @@
 
     <h2>How to play</h2>
     <ol class="steps">
-      <li>Choose Easy (3–4 letters, 20 minutes), Medium (5 letters, 15 minutes) or Hard (6–7 letters, 10 minutes). Each word has its own countdown. The chosen length is also the number of guesses available.</li>
+      <li>Choose Easy (3–4 letters, 5 minutes), Medium (5 letters, 4 minutes) or Hard (6–7 letters, 3 minutes). Each word has its own countdown. The chosen length is also the number of guesses available.</li>
       <li>Type with your keyboard or use the on-screen keys, then press Enter to submit a recognized English word.</li>
       <li>Green letters are correct and in the correct position. Gold letters appear in the answer but belong elsewhere. Dark letters are not used.</li>
       <li>Repeated letters are evaluated against the number of matching letters in the answer, so duplicate feedback stays accurate.</li>
@@ -60,7 +60,7 @@
 
     <h2 id="scoring">Hints, timer, and points</h2>
     <p>Each round allows as many guesses as there are letters in the answer. The hint limit is half the answer length rounded down: one hint for three letters, two for four or five, and three for six or seven. Hints never reduce the number of guesses available.</p>
-    <p>For a solved round, the base score starts at 700. Each guess after the first subtracts 90 points, elapsed time subtracts one point per second up to 180 seconds, and an existing streak adds 25 points per win up to ten streak steps. The result cannot fall below 100. For example, a solve in three guesses after 60 seconds with a two-win existing streak earns 510 points: 700 − 180 − 60 + 50. This makes efficient solves valuable without making a single slow round worth nothing.</p>
+    <p>For a solved round, the base score starts at 700. Each guess after the first subtracts 90 points, elapsed time subtracts up to 200 points proportionally across the round's full 3–5 minute timer, and an existing streak adds 25 points per win up to ten streak steps. The result cannot fall below 100. This keeps time pressure meaningful from start to finish without making a slow solve worth nothing.</p>
     <div class="cards">
       <article class="card"><h3>Easy · 3 or 4 letters</h3><p>Twenty minutes per round and fewer positions to track. Use it to practice the duplicate-letter rule and the on-screen keyboard.</p></article>
       <article class="card"><h3>Medium · 5 letters</h3><p>Fifteen minutes per round. A good fit for testing a few different letters in an opener while keeping enough guesses for rearrangement.</p></article>

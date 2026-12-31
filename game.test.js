@@ -153,18 +153,24 @@ test("dashboard waits for Play before binding gameplay or starting a puzzle", as
 });
 
 test("daily challenge is deterministic for a given date", () => {
-  const d1 = getDailyChallenge(new Date("2026-12-31T10:00:00"));
-  const d2 = getDailyChallenge(new Date("2026-12-31T22:00:00"));
-  const d3 = getDailyChallenge(new Date("2027-01-01T10:00:00"));
+  const d1 = getDailyChallenge(new Date("2026-12-31T01:00:00Z"));
+  const d2 = getDailyChallenge(new Date("2026-12-31T23:59:00Z"));
+  const d3 = getDailyChallenge(new Date("2027-01-01T00:01:00Z"));
   assert.equal(d1.dateKey, "2026-12-31");
   assert.equal(d1.entry.word, d2.entry.word);
   assert.equal(d1.entry.word.length, 5);
   assert.notEqual(d1.entry.word, d3.entry.word);
 });
 
+test("scoring scales time penalty across full round duration", () => {
+  assert.ok(calculatePoints(2, 200, 0, 300) > calculatePoints(2, 280, 0, 300));
+  assert.ok(calculatePoints(2, 180, 0, 300) > calculatePoints(2, 180, 0, 180));
+});
+
 test("achievements and share text reflect player progress", () => {
-  const earned = getAchievements({ wins: 2, bestStreak: 5, fastestSolve: 24, bestScore: 1100, bestDailyStreak: 1 });
+  const earned = getAchievements({ wins: 10, perfectSolves: 1, noHintWins: 1, sevenLetterWins: 1, bestDailyStreak: 5 });
   assert.equal(earned.every(a => a.earned), true);
+  assert.deepEqual(earned.map(a => a.label), ["First Perfect Solve", "5-Day Streak", "Word Master", "No-Hint Champion", "Seven-Letter Expert"]);
   const share = buildShareText({ mode: "daily", dateKey: "2026-12-31", guesses: ["cater", "crane"], answer: "crane", won: true, seconds: 24, score: 610 });
   assert.match(share, /Letter Loom Daily \(2026-12-31\) · 2\/5 · 24s · 610 pts/);
   assert.match(share, /🟩🟩🟩🟩🟩/);

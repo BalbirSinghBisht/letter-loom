@@ -756,7 +756,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
   color: var(--absent-ink);
   box-shadow: 0 4px 0 var(--absent-edge);
 }
-.tile.reveal { animation: tileReveal 0.38s ease; }
+.tile.reveal { animation: tileReveal 0.44s cubic-bezier(0.22, 1, 0.36, 1); }
 
 /* Tactile QWERTY Keyboard */
 .keyboard {
@@ -1063,10 +1063,35 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .board-row.win .tile:nth-child(6) { animation-delay: 0.3s; }
 .board-row.win .tile:nth-child(7) { animation-delay: 0.36s; }
 
+.prefs-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.pref-btn { height: 38px; font-size: 12px; padding: 0 8px; }
+.pref-btn[aria-pressed="true"] {
+  border-color: var(--exact-edge);
+  background: var(--exact-bg);
+  color: var(--exact-ink);
+}
+:root[data-colorblind="true"] {
+  --exact-bg: #0072B2;
+  --exact-edge: #004E7C;
+  --exact-ink: #FFFFFF;
+  --present-bg: #E69F00;
+  --present-edge: #A36B00;
+  --present-ink: #1A160B;
+}
+:root[data-reduced-motion="true"] *, :root[data-reduced-motion="true"] *::before, :root[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
 @keyframes tilePop { 50% { transform: scale(1.1); } }
 @keyframes winBounce { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-8px); } }
 @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
-@keyframes tileReveal { 50% { transform: scale(1.08); } }
+@keyframes tileReveal { 0% { transform: rotateX(0deg) scale(1); } 45% { transform: rotateX(85deg) scale(1.06); } 100% { transform: rotateX(0deg) scale(1); } }
 
 @media (max-width: 860px) {
   .game-shell { padding: 8px 10px 14px; gap: 10px; }
