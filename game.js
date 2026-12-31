@@ -1044,6 +1044,15 @@ async function initializeSdk() {
       resumeAudio();
       syncSoundButtons();
     };
+    window.GamePix.pause = () => {
+      state.audioContext?.suspend();
+      if (state.startedAt && !state.pauseStartedAt) state.pauseStartedAt = Date.now();
+      if (!state.locked && elements.pauseDialog && !elements.pauseDialog.open) openDialog(elements.pauseDialog);
+    };
+    window.GamePix.resume = () => {
+      if (elements.pauseDialog?.open) closeDialog(elements.pauseDialog);
+      else { resumeAudio(); resumeTimer(); }
+    };
     window.GamePix.loaded?.();
   }
   if (!isCrazyGamesHost(location.hostname)) return;
@@ -1158,13 +1167,16 @@ function bindEvents() {
   document.querySelector("#next-round").addEventListener("click", async () => {
     closeDialog(elements.resultDialog);
     await window.betweenRounds?.();
-    try { if (window.GamePix?.interstitialAd) await window.GamePix.interstitialAd(); } catch { /* Ad failure should not block next round. */ }
+    try { await window.GamePix?.interstitialAd?.(); } catch { /* Ad failure should not block next round. */ }
     state.round += 1;
     newRound();
   });
   document.querySelector("#stats-new-round").addEventListener("click", abandonRound);
   document.querySelector("#stats-reset")?.addEventListener("click", resetStats);
-  document.querySelector("#pause-restart")?.addEventListener("click", abandonRound);
+  document.querySelector("#pause-restart")?.addEventListener("click", async () => {
+    try { await window.GamePix?.interstitialAd?.(); } catch { /* Ad failure should not block restart. */ }
+    abandonRound();
+  });
   document.querySelector("#pause-reset")?.addEventListener("click", resetGame);
   document.querySelector("#pause-menu")?.addEventListener("click", returnToDashboard);
   document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => closeDialog(document.querySelector(`#${button.dataset.close}`))));
@@ -1267,16 +1279,20 @@ if (typeof document !== "undefined") {
   });
   start.addEventListener("click", () => {
     clearTimeout(expiry);
-    const savedRound = loadRound();
-    const level = levels.find(item => item.name === difficulty.value);
-    document.querySelector("#dashboard").hidden = true;
-    document.querySelector(".topbar").hidden = false;
-    const puzzle = document.querySelector(".play-area");
-    puzzle.hidden = false;
-    bindEvents();
-    if (savedRound && state.wordTheme === "classic" && levelFor(savedRound.wordLength) === level) restoreRound(savedRound);
-    else newRound(level.lengths);
-    puzzle.focus({ preventScroll: true });
+    const launch = () => {
+      const savedRound = loadRound();
+      const level = levels.find(item => item.name === difficulty.value);
+      document.querySelector("#dashboard").hidden = true;
+      document.querySelector(".topbar").hidden = false;
+      const puzzle = document.querySelector(".play-area");
+      puzzle.hidden = false;
+      bindEvents();
+      if (savedRound && state.wordTheme === "classic" && levelFor(savedRound.wordLength) === level) restoreRound(savedRound);
+      else newRound(level.lengths);
+      puzzle.focus({ preventScroll: true });
+    };
+    if (window.GamePix?.interstitialAd) window.GamePix.interstitialAd().catch(() => {}).finally(launch);
+    else launch();
   });
   initializeSdk();
 }
