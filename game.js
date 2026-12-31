@@ -771,6 +771,7 @@ function bindEvents() {
     newRound();
   });
   document.querySelector("#stats-new-round").addEventListener("click", abandonRound);
+  document.querySelector("#pause-restart")?.addEventListener("click", abandonRound);
   document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => closeDialog(document.querySelector(`#${button.dataset.close}`))));
   for (const dialog of [elements.pauseDialog, elements.helpDialog, elements.statsDialog, elements.resultDialog]) {
     dialog.addEventListener("cancel", event => {

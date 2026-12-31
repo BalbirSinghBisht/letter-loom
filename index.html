@@ -40,6 +40,7 @@
   </script>
   <meta name="google-site-verification" content="BFFcF52kqbMi88Cwk_ih4GD5d33PTTAX5DOAUtv96UY" />
     <meta name="google-adsense-account" content="ca-pub-4049662098933376" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4049662098933376" crossorigin="anonymous"></script>
     <script src="game-ads.js" data-site="letter-loom-eta.vercel.app" data-h5="on"></script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -212,7 +213,10 @@
       <div class="modal-card compact">
         <button class="modal-close" type="button" data-close="pause-dialog" aria-label="Close pause menu">×</button>
         <h2 id="pause-title">Game paused</h2>
-        <button class="primary-button" type="button" id="resume-button" data-close="pause-dialog" autofocus>▶ Resume game</button>
+        <div class="pause-actions">
+          <button class="primary-button" type="button" id="resume-button" data-close="pause-dialog" autofocus>▶ Resume game</button>
+          <button class="secondary-button" type="button" id="pause-restart" data-close="pause-dialog">↻ Restart round</button>
+        </div>
       </div>
     </dialog>
 
