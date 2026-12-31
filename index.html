@@ -93,18 +93,30 @@
             <div class="pace-card">
               <div class="pace-head">
                 <h2>Choose your pace</h2>
-                <span>Difficulty</span>
+                <span>Game Setup</span>
               </div>
-              <label for="word-theme">Theme pack</label>
-              <select id="word-theme">
+              <span class="setup-label">Theme pack</span>
+              <div class="pill-group" role="group" aria-label="Theme pack">
+                <button type="button" class="pill-btn selected" data-pack="classic" aria-pressed="true">Classic</button>
+                <button type="button" class="pill-btn" data-pack="animals" aria-pressed="false">Animals</button>
+                <button type="button" class="pill-btn" data-pack="space" aria-pressed="false">Space</button>
+                <button type="button" class="pill-btn" data-pack="food" aria-pressed="false">Food</button>
+                <button type="button" class="pill-btn" data-pack="tech" aria-pressed="false">Tech</button>
+              </div>
+              <span class="setup-label">Difficulty</span>
+              <div class="diff-cards" role="group" aria-label="Difficulty">
+                <button type="button" class="diff-btn" data-diff="Easy" aria-pressed="false"><strong>Easy</strong><small>3–4 letters · 20m</small></button>
+                <button type="button" class="diff-btn selected" data-diff="Medium" aria-pressed="true"><strong>Medium</strong><small>5 letters · 15m</small></button>
+                <button type="button" class="diff-btn" data-diff="Hard" aria-pressed="false"><strong>Hard</strong><small>6–7 letters · 10m</small></button>
+              </div>
+              <select id="word-theme" hidden>
                 <option value="classic" selected>Classic Mix · All words</option>
                 <option value="animals">Nature &amp; Animals</option>
                 <option value="space">Space &amp; Science</option>
                 <option value="food">Food &amp; Kitchen</option>
                 <option value="tech">Tech &amp; Games</option>
               </select>
-              <label for="difficulty">Choose your word length</label>
-              <select id="difficulty">
+              <select id="difficulty" hidden>
                 <option value="Easy">Easy · 3–4 letters · 20 min</option>
                 <option value="Medium" selected>Medium · 5 letters · 15 min</option>
                 <option value="Hard">Hard · 6–7 letters · 10 min</option>

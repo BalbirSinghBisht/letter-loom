@@ -947,6 +947,32 @@ if (typeof document !== "undefined") {
   const difficulty = document.querySelector("#difficulty");
   const start = document.querySelector("#start-game");
   if (saved) difficulty.value = levelFor(saved.wordLength).name;
+  const syncDiffButtons = () => {
+    document.querySelectorAll?.("[data-diff]")?.forEach?.((btn) => {
+      const active = btn.dataset.diff === difficulty.value;
+      btn.classList.toggle("selected", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  };
+  document.querySelectorAll?.("[data-pack]")?.forEach?.((btn) => {
+    btn.addEventListener("click", () => {
+      state.wordTheme = btn.dataset.pack;
+      if (wordTheme) wordTheme.value = btn.dataset.pack;
+      document.querySelectorAll("[data-pack]").forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("selected", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+    });
+  });
+  document.querySelectorAll?.("[data-diff]")?.forEach?.((btn) => {
+    btn.addEventListener("click", () => {
+      difficulty.value = btn.dataset.diff;
+      difficulty.dispatchEvent(new Event("change"));
+      syncDiffButtons();
+    });
+  });
+  syncDiffButtons();
   function refreshStart() {
     const active = loadRound();
     start.textContent = active && levelFor(active.wordLength).name === difficulty.value ? "Continue game" : "Start a round";
