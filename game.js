@@ -621,6 +621,16 @@ function resumeAudio() {
   if (!document.querySelector("main").inert && state.audioContext?.state === "suspended") state.audioContext.resume();
 }
 
+async function safeInterstitialAd() {
+  if (!window.GamePix?.interstitialAd) return;
+  try {
+    await Promise.race([
+      window.GamePix.interstitialAd(),
+      new Promise((resolve) => setTimeout(resolve, 6000))
+    ]);
+  } catch { /* Ad failure should not block gameplay. */ }
+}
+
 async function callSdk(method, ...args) {
   if (!state.sdkReady) return;
   try { await window.CrazyGames.SDK.game[method](...args); } catch (error) { console.warn(`CrazyGames ${method} failed`, error); }
@@ -811,6 +821,7 @@ function handleKey(input) {
 }
 
 function tick() {
+  if (!state.startedAt || !state.answer) return true;
   const limit = levelFor(state.wordLength).seconds;
   const elapsed = (state.pauseStartedAt || Date.now()) - state.startedAt;
   const seconds = Math.max(0, Math.floor(elapsed / 1000));
@@ -1167,14 +1178,14 @@ function bindEvents() {
   document.querySelector("#next-round").addEventListener("click", async () => {
     closeDialog(elements.resultDialog);
     await window.betweenRounds?.();
-    try { await window.GamePix?.interstitialAd?.(); } catch { /* Ad failure should not block next round. */ }
+    await safeInterstitialAd();
     state.round += 1;
     newRound();
   });
   document.querySelector("#stats-new-round").addEventListener("click", abandonRound);
   document.querySelector("#stats-reset")?.addEventListener("click", resetStats);
   document.querySelector("#pause-restart")?.addEventListener("click", async () => {
-    try { await window.GamePix?.interstitialAd?.(); } catch { /* Ad failure should not block restart. */ }
+    await safeInterstitialAd();
     abandonRound();
   });
   document.querySelector("#pause-reset")?.addEventListener("click", resetGame);

@@ -186,3 +186,18 @@ test("analytics tracks events and summarizes counts", () => {
   assert.equal(summary.total, 3);
   assert.deepEqual(summary.counts, { round_start: 2, round_win: 1 });
 });
+
+test("tick ignores uninitialized rounds and does not open a phantom timeout", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const source = readFileSync("game.js", "utf8").replace(/^export /gm, "");
+  let finished = false;
+  const sandbox = { window: {}, Date: { now: () => 2000000000000 } };
+  const { state, tick } = runInNewContext(
+    source + "\nfinishRound = () => { finished = true; }; ({state, tick})",
+    sandbox
+  );
+  state.startedAt = 0;
+  state.answer = "";
+  assert.equal(tick(), true);
+  assert.equal(finished, false);
+});
